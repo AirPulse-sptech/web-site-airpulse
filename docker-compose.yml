@@ -50,7 +50,7 @@ services:
       - airpulse_net
 
   alertas-java:
-    image: mateusloualmeida/airpulse-alertas:${JAVA_IMAGE_TAG:-latest}
+    image: ${JAVA_IMAGE:-mateusloualmeida/airpulse-alertas}:${JAVA_IMAGE_TAG:-latest}
     container_name: airpulse_java_alertas
     restart: unless-stopped
     environment:
@@ -65,6 +65,9 @@ services:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
       - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RELATORIO_EMAIL_PARA=${RELATORIO_EMAIL_PARA:-}
+      - RELATORIO_EMAIL_DE=${RELATORIO_EMAIL_DE:-}
     networks:
       - airpulse_net
 
