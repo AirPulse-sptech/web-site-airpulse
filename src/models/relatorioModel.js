@@ -82,18 +82,6 @@ function listarVinculados(idRelatorio) {
     return database.executar(instrucaoSql)
 }
 
-function listarVinculadosPorRelatorios(idsRelatorio) {
-    if (idsRelatorio.length == 0) return Promise.resolve([])
-    var instrucaoSql = mysql.format(`
-        SELECT fr.fkRelatorio, f.idFuncionario AS id, f.nome, fr.papel
-        FROM funcionarioRelatorio fr
-            JOIN funcionario f ON f.idFuncionario = fr.fkFuncionario
-        WHERE fr.fkRelatorio IN (?)
-        ORDER BY fr.papel = 'AUTOR' DESC, f.nome;
-    `, [idsRelatorio])
-    return database.executar(instrucaoSql)
-}
-
 function cadastrar(titulo, periodoInicio, periodoFim, texto, statusRelatorio, criticidade, categoria, fkAeronave) {
     var instrucaoSql = `
         INSERT INTO relatorio (titulo, periodoInicio, periodoFim, texto, statusRelatorio, criticidade, categoria, fkAeronave)
@@ -180,6 +168,5 @@ module.exports = {
     vincularFuncionarios,
     removerCoautores,
     salvarCoautores,
-    excluir,
-    listarVinculadosPorRelatorios
+    excluir
 }

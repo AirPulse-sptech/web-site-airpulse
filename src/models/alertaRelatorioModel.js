@@ -40,17 +40,6 @@ function listarVinculos(idRelatorio) {
     })
 }
 
-function listarVinculosComStatus(empresaId, idAeronave) {
-    var instrucaoSql = mysql.format(`
-        SELECT ra.alertaIdAws, r.idRelatorio, r.statusRelatorio, r.titulo
-        FROM relatorioAlerta ra
-            JOIN relatorio r ON r.idRelatorio = ra.fkRelatorio
-            JOIN aeronave a ON a.idAeronave = r.fkAeronave
-        WHERE a.fkEmpresaFabricante = ? AND (? IS NULL OR a.idAeronave = ?);
-    `, [empresaId, idAeronave || null, idAeronave || null])
-    return database.executar(instrucaoSql)
-}
-
 function salvarVinculos(idRelatorio, alertas) {
     var inserir = Promise.resolve()
     if (alertas.length > 0) {
@@ -86,6 +75,5 @@ module.exports = {
     contexto,
     listarVinculos,
     salvarVinculos,
-    listarCobertos,
-    listarVinculosComStatus 
+    listarCobertos
 }

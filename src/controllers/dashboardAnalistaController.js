@@ -95,10 +95,9 @@ function contarAlertasAtivos(alertas, monitoramento) {
         var evento = Date.parse(alerta.ts_evento || alerta.ts_abertura)
         if (!(evento >= janela.inicio - toleranciaMs && evento <= janela.fim + toleranciaMs)) return
         var chave = `${normalizar(leitura.hostname)}|${normalizar(leitura.placa_serie)}`
-        var contagem = porPlaca.get(chave) || { ocorrencias: 0, criticas: 0, alertaIds: [] } // alertaIds novo
+        var contagem = porPlaca.get(chave) || { ocorrencias: 0, criticas: 0 }
         contagem.ocorrencias++
         if (alerta.nivel == "CRITICO") contagem.criticas++
-        contagem.alertaIds.push(alerta.alerta_id)
         porPlaca.set(chave, contagem)
         var desde = abertosPorAeronave.get(alerta.aeronave_id)
         if (!desde || alerta.ts_abertura < desde) abertosPorAeronave.set(alerta.aeronave_id, alerta.ts_abertura)
@@ -133,16 +132,13 @@ function montarFrota(linhas, monitoramentos, alertas) {
         if (!fmc.placas.has(linha.idPlaca)) {
             var leitura = monitoramento.buscar(linha.hostname, linha.numeroSerie)
             var chavePlaca = `${normalizar(linha.hostname)}|${normalizar(leitura ? leitura.placa_serie : linha.numeroSerie)}`
-            var alertasPlaca = contagem.porPlaca.get(chavePlaca) || { ocorrencias: 0, criticas: 0, alertaIds: [] }
+            var alertasPlaca = contagem.porPlaca.get(chavePlaca) || { ocorrencias: 0, criticas: 0 }
             fmc.placas.set(linha.idPlaca, {
                 idPlaca: linha.idPlaca, nome: linha.placa, numeroSerie: linha.numeroSerie,
                 leitura: leitura,
-                ocorrencias: alertasPlaca.ocorrencias, criticas: alertasPlaca.criticas,
-                alertaIds: alertasPlaca.alertaIds,
-                componentes: []
+                ocorrencias: alertasPlaca.ocorrencias, criticas: alertasPlaca.criticas, componentes: []
             })
         }
-    
         var placa = fmc.placas.get(linha.idPlaca)
         if (linha.idComponente === null) return
         var tipo = String(linha.tipo || "").toUpperCase()
@@ -153,15 +149,10 @@ function montarFrota(linhas, monitoramentos, alertas) {
             ? numeroOuNulo(leituraPlaca[`${campo}_limite_atencao`]) : numeroOuNulo(linha.limiteAtencao)
         var limiteCritico = leituraPlaca && numeroOuNulo(leituraPlaca[`${campo}_limite_critico`]) !== null
             ? numeroOuNulo(leituraPlaca[`${campo}_limite_critico`]) : numeroOuNulo(linha.limiteCritico)
-       var ultimaSessao = leituraPlaca && Array.isArray(leituraPlaca.sessoes) && leituraPlaca.sessoes.length
-            ? leituraPlaca.sessoes[leituraPlaca.sessoes.length - 1] : null 
-        var minutosAcimaCritico = ultimaSessao && campo ? numeroOuNulo(ultimaSessao[`${campo}_minutos_acima_critico`]) : null
-
         placa.componentes.push({
             idComponente: linha.idComponente, tipo: tipo, nome: nomePorTipo[tipo] || tipo,
             valor: valor === null ? null : Math.round(valor * 10) / 10,
             limiteAtencao: limiteAtencao, limiteCritico: limiteCritico,
-            minutosAcimaCritico: minutosAcimaCritico, 
             status: leituraPlaca ? statusComponente(leituraPlaca, campo, valor, limiteAtencao, limiteCritico) : "semDados"
         })
     })
@@ -173,9 +164,7 @@ function montarFrota(linhas, monitoramentos, alertas) {
                     idPlaca: placa.idPlaca, nome: placa.nome, numeroSerie: placa.numeroSerie,
                     ultimaColeta: placa.leitura ? placa.leitura.ts : null,
                     status: piorStatus(placa.componentes.map(function (componente) { return componente.status })),
-                    ocorrencias: placa.ocorrencias, criticas: placa.criticas,
-                    alertaIds: placa.alertaIds,
-                    componentes: placa.componentes
+                    ocorrencias: placa.ocorrencias, criticas: placa.criticas, componentes: placa.componentes
                 }
             })
             return {
