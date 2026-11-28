@@ -337,13 +337,43 @@
 
 .legendaPrevisao .legendaLinhaPrevista {
     border-top-style: dashed;
+    border-color: #5145ff;
+}
+
+.legendaPrevisao .legendaLimite {
+    border-top-style: dashed;
+    border-color: #f97316;
+}
+
+#graficoComponente .pontoInteracao {
+    fill: transparent;
+    stroke: transparent;
+    cursor: crosshair;
+}
+
+#graficoComponente .pontoHover {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+}
+
+#graficoComponente .pontoInteracao:hover + .pontoHover {
+    opacity: 1;
+}
+
+#graficoComponente .pontoHover.real {
+    fill: #4f46e5;
+}
+
+#graficoComponente .pontoHover.previsto {
+    fill: #5145ff;
 }
 
 .legendaPrevisao .legendaFaixa {
     height: 8px;
     border: 0;
     border-radius: 2px;
-    background: rgba(79, 70, 229, .18);
+    background: rgba(81, 69, 255, .1);
 }
 
 .graficoArea svg {

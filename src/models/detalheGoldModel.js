@@ -41,6 +41,10 @@ function buscar(hostname, serie, cliente) {
             .sort(function (a, b) { return new Date(b.LastModified) - new Date(a.LastModified) })
         var corte = Date.now() - 26 * 60 * 60 * 1000
         var arquivosSerie = objetos.filter(function (objeto) { return objeto.Key.endsWith("_gold_serie_1min.json") })
+        var arquivosPrevisao = objetos.filter(function (objeto) {
+            return objeto.Key.endsWith("_gold_previsao.json")
+                && (!objeto.LastModified || new Date(objeto.LastModified).getTime() >= corte)
+        }).sort(function (a, b) { return new Date(b.LastModified) - new Date(a.LastModified) }).slice(0, 1)
         var series = arquivosSerie.filter(function (objeto) {
             return !objeto.LastModified || new Date(objeto.LastModified).getTime() >= corte
         })
@@ -78,7 +82,7 @@ function buscar(hostname, serie, cliente) {
             diagnostico.serieGold = encontrado ? String(encontrado.placa_serie ?? "") : null
             return encontrado || null
         }) : Promise.resolve(null)
-        return Promise.all([monitoramento, Promise.all(series.map(ler))]).then(function (resultados) {
+        return Promise.all([monitoramento, Promise.all(series.map(ler)), Promise.all(arquivosPrevisao.map(ler))]).then(function (resultados) {
             var linhasRecentes = [].concat(...resultados[1])
             diagnostico.linhasSerieNaPasta = linhasRecentes.length
             var candidatasSerie = linhasRecentes.filter(function (linha) {
@@ -100,9 +104,16 @@ function buscar(hostname, serie, cliente) {
             diagnostico.correspondenciasPlacaSerie = pontos.length
             var unicos = new Map()
             pontos.forEach(function (linha) { unicos.set(new Date(linha.ts).toISOString(), linha) })
+            var previsoes = [].concat(...resultados[2]).filter(function (linha) {
+                return linha && String(linha.hostname || "").trim().toLowerCase() === hostnameNormalizado
+                    && String(linha.placa_serie ?? "").trim().toLowerCase() === serieGold.trim().toLowerCase()
+                    && Number.isFinite(Date.parse(linha.ts_previsto))
+                    && Number.isFinite(Number(linha.janela_visualizacao_min))
+            })
             return {
                 monitoramento: resultados[0],
                 serie: Array.from(unicos.values()).sort(function (a, b) { return Date.parse(a.ts) - Date.parse(b.ts) }),
+                previsoes: previsoes,
                 diagnostico: diagnostico,
                 serieGold: serieGold
             }

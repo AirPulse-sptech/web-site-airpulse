@@ -337,6 +337,8 @@ function buscarDetalhePlaca(req, res) {
                         placa: { id: placa.idPlaca, nome: placa.placa, serie: String(placa.numeroSerie), hostname: placa.hostname,
                             computador: placa.computador, aeronave: placa.aeronave, modeloAeronave: placa.modelo },
                         componentes: componentes, monitoramento: resultados[0].monitoramento,
+
+                        serie: resultados[0].serie, previsoes: resultados[0].previsoes || [], alertas: alertas,
                         serie: resultados[0].serie, alertas: alertas, alertasConfirmados: alertasConfirmados,
                         diagnosticoGold: resultados[0].diagnostico
                     })

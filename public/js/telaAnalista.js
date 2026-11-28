@@ -99,16 +99,16 @@ function montarDetalhes() {
         return
     }
     const labels = { cpu: "CPU", ram: "RAM", flash: "Armazenamento" }
-    el.setAttribute("aria-label", `Indicadores da sessão ${sessao.sessao_id}`)
+    el.setAttribute("aria-label", "Indicadores da sessão selecionada")
     el.innerHTML = Object.entries(labels).map(([chave, nome]) => {
         const pico = sessao[`${chave}_pico`]
         return `<details class="cartao detalhe" open><summary><span>Detalhes de ${nome}</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
             <div class="detalheLista">
-                <div class="detalhePico"><span>Pico da sessão<small>${horaLocal(sessao[`${chave}_ts_pico`])} · ${escaparHtml(sessao[`${chave}_fase_pico`] || "Fase indisponível")}</small></span><b>${numero(pico, 2)}${pico == null ? "" : "%"}</b></div>
+                <div class="detalhePico"><span>Pico da sessão<small>Horário: ${horaLocal(sessao[`${chave}_ts_pico`])}</small></span><b>${numero(pico, 2)}${pico == null ? "" : "%"}</b></div>
                 <div><span>Percentil 95</span><b>${numero(sessao[`${chave}_p95`], 2)}${sessao[`${chave}_p95`] == null ? "" : "%"}</b></div>
                 <div><span>Tempo acima do limite crítico</span><b>${numero(sessao[`${chave}_minutos_acima_critico`])} min</b></div>
                 <div><span>Variação do pico para sessão anterior</span><b>${sessao[`${chave}_delta_pico_pp`] == null ? "—" : `${numero(sessao[`${chave}_delta_pico_pp`])} p.p.`}</b></div>
-            </div><small class="subtitulo">${dataLocal(sessao.inicio)} – ${dataLocal(sessao.fim)} · ${escaparHtml(sessao.sessao_id)}</small>
+            </div>
         </details>`
     }).join("")
 }
@@ -159,14 +159,55 @@ function montarAlertas() {
 
 function montarPontos(chave, inicio, fim) {
     const campo = metricas[chave]
+    const blocoMs = ({ 1: 60_000, 6: 5 * 60_000, 24: 15 * 60_000 })[tela.periodo]
+    const blocos = new Map()
+    tela.dados.serie.forEach(p => {
+        const ts = Date.parse(p.ts)
+        if (!Number.isFinite(ts) || ts < inicio || ts > fim) return
+        const valor = p[`${campo}_pico`]
+        if (valor == null || !Number.isFinite(Number(valor))) return
+        const chaveBloco = Math.floor(ts / blocoMs)
+        const anterior = blocos.get(chaveBloco)
+        if (!anterior || Number(valor) > anterior.valor) {
+            blocos.set(chaveBloco, { valor: Number(valor), ts, nivel: p[`${campo}_nivel`] })
+        }
+    })
+    return Array.from(blocos.values()).sort((a, b) => a.ts - b.ts)
     return tela.dados.serie.map(p => ({
         ts: Date.parse(p.ts), media: p[`${campo}_media`], pico: p[`${campo}_pico`]
     })).filter(p => p.ts >= inicio && p.ts <= fim && p.media != null && Number.isFinite(Number(p.media)))
         .sort((a, b) => a.ts - b.ts)
 }
+function montarPrevisoes(chave) {
+    const campo = metricas[chave]
+    const janela = tela.periodo * 60
+    const todas = (tela.dados.previsoes || []).filter(p => Number(p.janela_visualizacao_min) === janela)
+    if (!todas.length) return []
+    const limiteMinutos = tela.periodo === 1 ? 5 : 180
+    const ultimaLeitura = Math.max(...tela.dados.serie.map(p => Date.parse(p.ts)).filter(Number.isFinite))
+    return todas.filter(p => {
+        const ts = Date.parse(p.ts_previsto)
+        const valor = Number(p[`${campo}_pct_previsto`])
+        const base = Date.parse(p.ts_base || p.hora_base || p.ts_base_utc || p.hora_base_utc)
+        const baseEfetiva = Number.isFinite(base) ? base : ultimaLeitura
+        const horizonte = Number(p.horizonte_min ?? p.horizonte_minutos ?? p.horizonte)
+        const horizonteEfetivo = Number.isFinite(horizonte) ? horizonte : (ts - baseEfetiva) / 60_000
+        return Number.isFinite(baseEfetiva) && horizonteEfetivo > 0 && horizonteEfetivo <= limiteMinutos
+            && p[`${campo}_pct_previsto`] != null && Number.isFinite(valor)
+            && Number.isFinite(ts)
+    }).map(p => ({ ts: Date.parse(p.ts_previsto), valor: Number(p[`${campo}_pct_previsto`]) }))
+        .sort((a, b) => a.ts - b.ts)
+}
 
 function desenharGrafico(chave) {
     const svg = document.getElementById("graficoComponente")
+    const horarios = tela.dados.serie.map(p => Date.parse(p.ts)).filter(Number.isFinite)
+    const ultimaLeitura = horarios.length ? Math.max(...horarios) : Date.now()
+    const fim = tela.periodo === 1 ? ultimaLeitura : Date.now()
+    const inicio = fim - tela.periodo * 60 * 60 * 1000
+    const pontos = montarPontos(chave, inicio, fim)
+    const previsoes = montarPrevisoes(chave)
+    const fimGrafico = Math.max(fim, previsoes.at(-1)?.ts || fim)
     const fim = Date.now()
     const duracao = tela.periodo * 60 * 60 * 1000
     const inicio = fim - duracao
@@ -176,6 +217,54 @@ function desenharGrafico(chave) {
     const campo = metricas[chave]
     const atencao = monitoramento?.[`${campo}_limite_atencao`] ?? componente.limiteAtencao
     const critico = monitoramento?.[`${campo}_limite_critico`] ?? componente.limiteCritico
+    const x = ts => 46 + (ts - inicio) * (602 - 46) / (fimGrafico - inicio)
+    const y = valor => 230 - Math.max(0, Math.min(100, Number(valor))) * 2.2
+    const passoMs = ({ 1: 60_000, 6: 5 * 60_000, 24: 15 * 60_000 })[tela.periodo]
+    const caminho = pontos.map((p, i) => {
+        const comando = i > 0 && p.ts - pontos[i - 1].ts <= passoMs * 2 ? "L" : "M"
+        return `${comando}${x(p.ts)},${y(p.valor)}`
+    }).join(" ")
+    const ancora = previsoes.length ? pontos.filter(p => p.ts <= previsoes[0].ts).at(-1) : null
+    const caminhoPrevisao = (ancora ? [{ ts: ancora.ts, valor: ancora.valor }, ...previsoes] : previsoes)
+        .map((p, i, lista) => `${i > 0 && p.ts - lista[i - 1].ts <= 5 * 60_000 ? "L" : "M"}${x(p.ts)},${y(p.valor)}`).join(" ")
+    const media = pontos.reduce((soma, p) => soma + p.valor, 0) / Math.max(1, pontos.length)
+    const centro = (pontos.length - 1) / 2
+    const cov = pontos.reduce((soma, p, i) => soma + (i - centro) * (p.valor - media), 0)
+    const varX = pontos.reduce((soma, _, i) => soma + (i - centro) ** 2, 0)
+    const inclinacao = varX ? cov / varX : 0
+    const erro = Math.sqrt(pontos.reduce((soma, p, i) => soma + (p.valor - (media - inclinacao * centro + inclinacao * i)) ** 2, 0) / Math.max(1, pontos.length - 2))
+    const baseFaixa = ancora?.ts ?? previsoes[0]?.ts
+    const pontosFaixa = ancora ? [{ ts: ancora.ts, valor: ancora.valor, ancora: true }, ...previsoes] : previsoes
+    const faixa = pontosFaixa.map(p => {
+        const minutos = Math.max(0, (p.ts - baseFaixa) / 60_000)
+        const margem = p.ancora ? 0 : Math.min(8, Math.max(1, erro * .16) * Math.sqrt(1 + minutos / 90))
+        return { ts: p.ts, superior: Math.min(100, p.valor + margem), inferior: Math.max(0, p.valor - margem) }
+    })
+    const caminhoFaixa = faixa.length > 1
+        ? `${faixa.map((p, i) => `${i ? "L" : "M"}${x(p.ts)},${y(p.superior)}`).join(" ")} ${faixa.slice().reverse().map(p => `L${x(p.ts)},${y(p.inferior)}`).join(" ")} Z`
+        : ""
+    const linhas = [100, 75, 50, 25, 0].map(v => `<line x1="46" y1="${y(v)}" x2="602" y2="${y(v)}" stroke="#e5e7eb"/><text x="36" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("")
+    const limite = (valor, nome, cor) => valor == null ? "" : `<line x1="46" y1="${y(valor)}" x2="602" y2="${y(valor)}" stroke="${cor}" stroke-width="1" stroke-dasharray="4 3"/><text x="52" y="${y(valor) - 6}" fill="${cor}">${nome} (${numero(valor, 0)}%)</text>`
+    const fimRotulos = tela.periodo === 1 ? fim : fimGrafico
+    const rotulos = Array.from({ length: 7 }, (_, i) => {
+        const ts = inicio + i * (fimRotulos - inicio) / 6
+        return `<text x="${x(ts)}" y="246" text-anchor="middle">${horaLocal(new Date(ts).toISOString())}</text>`
+    }).join("")
+    const rotuloHorizonte = tela.periodo === 1 ? "Previsão: próximos 5 minutos" : "Previsão: próximas 3 horas"
+    const ultimoPonto = pontos.at(-1)
+    const titulo = chave === "flash" ? "Armazenamento" : chave.toUpperCase()
+    document.getElementById("descricaoPeriodoGrafico").textContent = `${tela.periodo}h · picos por intervalo · ${pontos.length} pontos com leitura · ${previsoes.length} pontos previstos`
+    svg.innerHTML = `<title id="tituloGrafico">Picos de uso de ${titulo} · ${tela.periodo} horas</title>
+        <desc id="descricaoGrafico">${pontos.length} picos observados e ${previsoes.length} pontos previstos.</desc>
+        ${linhas}<path fill="none" stroke="#5145ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="${caminho}"/>
+        ${caminhoFaixa ? `<path d="${caminhoFaixa}" fill="#5145ff" opacity=".09"/>` : ""}
+        ${previsoes.length && ultimoPonto ? `<line x1="${x(ultimoPonto.ts)}" y1="12" x2="${x(ultimoPonto.ts)}" y2="230" stroke="#5145ff" stroke-width="1.5" stroke-dasharray="2 4" opacity=".75"/>` : ""}
+        <path fill="none" stroke="#5145ff" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" d="${caminhoPrevisao}"/>
+        ${pontos.map(p => `<circle class="pontoInteracao real" cx="${x(p.ts)}" cy="${y(p.valor)}" r="6"><title>Pico ${numero(p.valor, 2)}% · ${dataLocal(new Date(p.ts).toISOString())}</title></circle><circle class="pontoHover real" cx="${x(p.ts)}" cy="${y(p.valor)}" r="3" aria-hidden="true"/>`).join("")}
+        ${previsoes.map(p => `<circle class="pontoInteracao previsto" cx="${x(p.ts)}" cy="${y(p.valor)}" r="6"><title>Previsão ${dataLocal(p.ts)} · ${numero(p.valor, 2)}%</title></circle><circle class="pontoHover previsto" cx="${x(p.ts)}" cy="${y(p.valor)}" r="3" aria-hidden="true"/>`).join("")}
+        ${limite(atencao, "Atenção", "#f97316")}${limite(critico, "Crítico", "#e11d48")}
+        ${rotulos}${previsoes.length && ultimoPonto ? `<text x="${Math.min(550, Math.max(120, (x(ultimoPonto.ts) + x(previsoes.at(-1).ts)) / 2))}" y="273" text-anchor="middle" fill="#5145ff" font-size="8.5" font-weight="600">${rotuloHorizonte}</text>` : ""}
+        ${pontos.length ? "" : '<text x="324" y="125" text-anchor="middle">Sem leituras para este período</text>'}`
     const x = ts => 46 + (ts - inicio) * (602 - 46) / duracao
     const y = valor => 230 - valor * 2.2
     const caminho = pontos.map((p, i) => {
@@ -207,7 +296,6 @@ function desenharGrafico(chave) {
         ${linhaLimite(atencao, "Atenção", "#f97316")}${linhaLimite(critico, "Crítico", "#e11d48")}
         ${marcadores}${rotulos}${pontos.length ? "" : '<text x="324" y="125" text-anchor="middle">Sem leituras para este período</text>'}`
 }
-
 function iniciarTela(dados) {
     tela.dados = dados
     document.title = `AirPulse - ${dados.placa.nome}`
