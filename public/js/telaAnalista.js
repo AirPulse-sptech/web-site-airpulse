@@ -207,7 +207,6 @@ function desenharGrafico(chave) {
     const caminhoFaixa = faixa.length > 1
         ? `${faixa.map((p, i) => `${i ? "L" : "M"}${x(p.ts)},${y(p.superior)}`).join(" ")} ${faixa.slice().reverse().map(p => `L${x(p.ts)},${y(p.inferior)}`).join(" ")} Z`
         : ""
-    const pico = pontos.length ? pontos.reduce((maximo, p) => p.valor > maximo.valor ? p : maximo) : null
     const linhas = [100, 75, 50, 25, 0].map(v => `<line x1="46" y1="${y(v)}" x2="602" y2="${y(v)}" stroke="#e5e7eb"/><text x="36" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("")
     const limite = (valor, nome, cor) => valor == null ? "" : `<line x1="46" y1="${y(valor)}" x2="602" y2="${y(valor)}" stroke="${cor}" stroke-width="1" stroke-dasharray="4 3"/><text x="52" y="${y(valor) - 6}" fill="${cor}">${nome} (${numero(valor, 0)}%)</text>`
     const fimRotulos = tela.periodo === 1 ? fim : fimGrafico
@@ -228,7 +227,6 @@ function desenharGrafico(chave) {
         ${pontos.map(p => `<circle class="pontoInteracao real" cx="${x(p.ts)}" cy="${y(p.valor)}" r="6"><title>Pico ${numero(p.valor, 2)}% · ${dataLocal(new Date(p.ts).toISOString())}</title></circle><circle class="pontoHover real" cx="${x(p.ts)}" cy="${y(p.valor)}" r="3" aria-hidden="true"/>`).join("")}
         ${previsoes.map(p => `<circle class="pontoInteracao previsto" cx="${x(p.ts)}" cy="${y(p.valor)}" r="6"><title>Previsão ${dataLocal(p.ts)} · ${numero(p.valor, 2)}%</title></circle><circle class="pontoHover previsto" cx="${x(p.ts)}" cy="${y(p.valor)}" r="3" aria-hidden="true"/>`).join("")}
         ${limite(atencao, "Atenção", "#f97316")}${limite(critico, "Crítico", "#e11d48")}
-        ${pico ? `<text x="${Math.max(80, Math.min(560, x(pico.ts) - 5))}" y="${Math.max(22, y(pico.valor) - 9)}" text-anchor="end" fill="#1a1f5c" font-weight="700">${numero(pico.valor, 2)}% · ${horaLocal(new Date(pico.ts).toISOString())}</text>` : ""}
         ${rotulos}${previsoes.length && ultimoPonto ? `<text x="${Math.min(550, Math.max(120, (x(ultimoPonto.ts) + x(previsoes.at(-1).ts)) / 2))}" y="273" text-anchor="middle" fill="#5145ff" font-size="8.5" font-weight="600">${rotuloHorizonte}</text>` : ""}
         ${pontos.length ? "" : '<text x="324" y="125" text-anchor="middle">Sem leituras para este período</text>'}`
 }
