@@ -20,6 +20,7 @@ var gerenciarAeronaveRouter = require("./src/routes/gerenciarAeronave")
 var custosAwsRouter = require("./src/routes/custosAws")
 var dashboardAnalistaRouter = require("./src/routes/dashboardAnalista")
 var hubGestorRouter = require("./src/routes/hubGestor")
+var dashboardGeralRouter = require("./src/routes/dashboardGeral")
 
 app.use(express.json())
 app.use(express.urlencoded({ extended: false }))
@@ -39,6 +40,7 @@ app.use("/gerenciarAeronave", gerenciarAeronaveRouter)
 app.use("/custos", custosAwsRouter)
 app.use("/dashboardAnalista", dashboardAnalistaRouter)
 app.use("/hubGestor", hubGestorRouter)
+app.use("/dashboardGeral", dashboardGeralRouter) // novo
 
 app.listen(portaApp, function () {
     console.log(`
