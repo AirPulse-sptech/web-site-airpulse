@@ -84,7 +84,19 @@
                     </div>
                 </header>
                 <section class="indicadores indicadoresBilling" aria-label="Indicadores de billing">
-                    <article class="cartaoIndicador">
+                    <article class="cartaoIndicador cartaoPrevisao riscoIndefinido" id="cartaoPrevisao">
+                        <div class="caixaIcone azul">
+                            <i class="bi bi-calculator icone" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h2>Previsão de fechamento</h2>
+                            <strong class="valorIndicador" id="previsaoFechamento">--</strong>
+                            <p>
+                                <span class="variacao neutra" id="previsaoFechamentoData">--</span>
+                            </p>
+                        </div>
+                    </article>
+                    <article class="cartaoIndicador cartaoAcumulado riscoIndefinido" id="cartaoAcumulado">
                         <div class="caixaIcone azul">
                             <i class="bi bi-cash-stack icone" aria-hidden="true"></i>
                         </div>
@@ -96,56 +108,48 @@
                             </p>
                         </div>
                     </article>
-                    <article class="cartaoIndicador">
-                        <div class="caixaIcone laranja">
-                            <i class="bi bi-calculator icone" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2>Previsão de fechamento</h2>
-                            <strong class="valorIndicador" id="previsaoFechamento">--</strong>
-                            <p>
-                                <span class="variacao neutra" id="previsaoFechamentoData">--</span>
-                            </p>
-                        </div>
-                    </article>
-                    <article class="cartaoIndicador cartaoOrcamento">
-                        <button class="botaoEditarOrcamento" id="abrirModalOrcamento" type="button"
-                            aria-label="Editar orçamento" title="Editar orçamento">
-                            <i class="bi bi-pencil" aria-hidden="true"></i>
-                        </button>
-                        <div class="caixaIcone verde">
-                            <i class="bi bi-pie-chart-fill icone" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <h2>Orçamento consumido</h2>
-                            <div class="linhaValor">
-                                <strong class="valorIndicador" id="orcamentoConsumido">--</strong>
-                                <div class="barraOrcamento" id="barraOrcamento" role="progressbar"
-                                    aria-label="Orçamento consumido" aria-valuemin="0" aria-valuemax="100"
-                                    aria-valuenow="0">
-                                    <span id="preenchimentoOrcamento"></span>
-                                </div>
-                            </div>
-                            <p class="valoresOrcamento">
-                                <span id="valorOrcamentoConsumido">--</span>
-                                /
-                                <span id="valorOrcamentoTotal">--</span>
-                            </p>
-                            <p id="orcamentoConsumidoDescricao">--</p>
-                        </div>
-                    </article>
-                    <article class="cartaoIndicador">
-                        <div class="caixaIcone vermelho">
+                    <article class="cartaoIndicador cartaoTendencia">
+                        <div class="caixaIcone azul">
                             <i class="bi bi-graph-up-arrow icone" aria-hidden="true"></i>
                         </div>
                         <div>
                             <h2>Tendência diária</h2>
                             <strong class="valorIndicador" id="tendenciaDiaria">--</strong>
                             <p>
-                                <span class="variacao neutra" id="tendenciaDiariaData">Iniciado em 01/11</span>
+                                <span class="variacao neutra" id="tendenciaDiariaData">Média dos últimos 7 dias</span>
                             </p>
                         </div>
                     </article>
+                </section>
+                <section class="bannerOrcamento riscoIndefinido" id="bannerOrcamento" aria-label="Projeção em relação ao orçamento" aria-live="polite">
+                    <div class="cabecalhoBannerOrcamento">
+                        <div class="iconeBannerOrcamento" id="iconeBannerOrcamento">
+                            <i class="bi bi-pie-chart-fill" id="iconeStatusOrcamento" aria-hidden="true"></i>
+                        </div>
+                        <div class="textoBannerOrcamento">
+                            <h2 id="orcamentoStatus">Acompanhamento do orçamento</h2>
+                            <p id="orcamentoConsumidoDescricao">--</p>
+                        </div>
+                        <button class="botaoEditarOrcamento" id="abrirModalOrcamento" type="button"
+                            aria-label="Editar orçamento" title="Editar orçamento">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="corpoBannerOrcamento">
+                        <div class="linhaBannerOrcamento">
+                            <div class="barraOrcamento" id="barraOrcamento" role="progressbar"
+                                aria-label="Percentual da previsão em relação ao orçamento" aria-valuemin="0"
+                                aria-valuemax="100" aria-valuenow="0">
+                                <span id="preenchimentoOrcamento"></span>
+                            </div>
+                            <strong id="orcamentoConsumido">--</strong>
+                        </div>
+                        <p class="valoresOrcamento">
+                            <span id="valorOrcamentoConsumido">--</span>
+                            previstos de
+                            <span id="valorOrcamentoTotal">--</span>
+                        </p>
+                    </div>
                 </section>
                 <section class="graficosBilling" aria-label="Análise de custos">
                     <article class="cartaoSituacao cartaoGrafico" aria-labelledby="tituloEvolucaoCustos">

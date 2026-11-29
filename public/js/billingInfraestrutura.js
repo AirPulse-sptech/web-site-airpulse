@@ -31,15 +31,25 @@ function criarCustosVazios() {
     return { diaAtual: 0, totalDias: totalDias, dias: [], servicos: [], tiposUso: [] }
 }
 
+function numeroSeguro(valor) {
+    const numero = Number(valor)
+    return Number.isFinite(numero) ? numero : 0
+}
+
 function prepararServicos(servicos) {
     let total = 0
 
     for (let i = 0; i < servicos.length; i++) {
+        servicos[i].atual = numeroSeguro(servicos[i].atual)
+        servicos[i].anterior = numeroSeguro(servicos[i].anterior)
         total += servicos[i].atual
     }
 
     for (let i = 0; i < servicos.length; i++) {
-        servicos[i].cor = servicos[i].nome == "Outros" ? coresServicos[4] : coresServicos[i]
+        servicos[i].cor = servicos[i].nome == "Outros"
+            ? coresServicos[4]
+            : coresServicos[i % coresServicos.length]
+
         servicos[i].percentual = total > 0 ? servicos[i].atual / total : 0
     }
 }
@@ -74,30 +84,54 @@ function regressaoLinear(xs, ys) {
         denominador += Math.pow(xs[i] - mediaX, 2)
     }
 
-    const inclinacao = numerador / denominador
+    const inclinacao = denominador > 0 ? numerador / denominador : 0
 
     return { inclinacao: inclinacao, intercepto: mediaY - inclinacao * mediaX }
 }
 
 function criarDadosBilling(orcamento, custos) {
     const hoje = new Date()
-    const diaAtual = custos.diaAtual
-    const totalDias = custos.totalDias
+    const diasDoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate()
 
-    const diasObservados = []
+    const totalDiasInformado = Number(custos.totalDias)
+
+    const totalDias = Number.isFinite(totalDiasInformado) && totalDiasInformado > 0
+        ? Math.floor(totalDiasInformado)
+        : diasDoMes
+
+    const diasCustos = Array.isArray(custos.dias) ? custos.dias : []
+    const diaInformado = Number(custos.diaAtual)
+
+    const diaAtual = Number.isFinite(diaInformado)
+        ? Math.max(0, Math.min(Math.floor(diaInformado), totalDias, diasCustos.length))
+        : 0
+
     const acumuladoObservado = []
 
     let acumulado = 0
 
     for (let dia = 1; dia <= diaAtual; dia++) {
-        acumulado = arredondar(acumulado + custos.dias[dia - 1])
-
-        diasObservados.push(dia)
-        acumuladoObservado.push(acumulado)
+        acumulado += numeroSeguro(diasCustos[dia - 1])
+        acumuladoObservado.push(arredondar(acumulado))
     }
 
-    const regressao = regressaoLinear(diasObservados, acumuladoObservado)
-    const inclinacao = Math.max(regressao.inclinacao, 0)
+    acumulado = arredondar(acumulado)
+
+    const diasAnalisados = diaAtual
+
+    const mediaDiaria = diasAnalisados > 0
+        ? acumulado / diasAnalisados
+        : 0
+
+    const diasRestantes = Math.max(totalDias - diaAtual, 0)
+
+    const temDados = diaAtual > 0
+
+    const previsaoCalculada = acumulado + mediaDiaria * diasRestantes
+
+    const previsaoFechamento = temDados
+        ? arredondar(Math.max(previsaoCalculada, acumulado))
+        : null
 
     const dias = []
     const acumuladoReal = []
@@ -112,18 +146,14 @@ function criarDadosBilling(orcamento, custos) {
             acumuladoReal.push(null)
         }
 
-        if (diaAtual > 0) {
+        if (temDados && dia >= diaAtual) {
             acumuladoProjetado.push(
-                Math.max(0, arredondar(regressao.intercepto + inclinacao * dia))
+                arredondar(Math.max(acumulado + mediaDiaria * (dia - diaAtual), acumulado))
             )
         } else {
             acumuladoProjetado.push(null)
         }
     }
-
-    const previsaoFechamento = diaAtual > 0
-        ? acumuladoProjetado[totalDias - 1]
-        : 0
 
     return {
         dias: dias,
@@ -131,71 +161,147 @@ function criarDadosBilling(orcamento, custos) {
         acumuladoProjetado: acumuladoProjetado,
         custoAcumulado: acumulado,
         previsaoFechamento: previsaoFechamento,
-        orcamento: orcamento,
-        tendenciaDiaria: inclinacao,
+        orcamento: numeroSeguro(orcamento),
+        tendenciaDiaria: temDados ? arredondar(mediaDiaria) : null,
         diaAtual: diaAtual,
         totalDias: totalDias,
+        diasRestantes: diasRestantes,
+        diasAnalisados: diasAnalisados,
+        temDados: temDados,
         mes: String(hoje.getMonth() + 1).padStart(2, "0")
     }
 }
 
-function preencherIndicadoresBilling(dados) {
-    const consumido = dados.orcamento > 0
-        ? dados.custoAcumulado / dados.orcamento * 100
-        : 0
+function obterSituacaoOrcamento(dados) {
+    if (dados.orcamento <= 0) {
+        return {
+            classe: "riscoIndefinido",
+            titulo: "Defina um orçamento",
+            descricao: "Informe o limite mensal para acompanhar o risco de estouro.",
+            percentual: null,
+            icone: "bi-sliders"
+        }
+    }
 
-    const disponivel = dados.orcamento - dados.custoAcumulado
-    const percentualBarra = Math.max(0, Math.min(consumido, 100))
+    if (!dados.temDados || dados.previsaoFechamento == null) {
+        return {
+            classe: "riscoIndefinido",
+            titulo: "Aguardando dados de custos",
+            descricao: "Ainda não há dados suficientes para calcular a previsão de fechamento.",
+            percentual: null,
+            icone: "bi-hourglass-split"
+        }
+    }
+
+    const percentual = dados.previsaoFechamento / dados.orcamento * 100
+    const restante = dados.orcamento - dados.previsaoFechamento
+
+    if (percentual > 100) {
+        return {
+            classe: "riscoExcedido",
+            titulo: "Orçamento deve estourar",
+            descricao: `A projeção indica estouro de ${formatarMoedaBilling(-restante)} em relação ao limite.`,
+            percentual: percentual,
+            icone: "bi-exclamation-octagon-fill"
+        }
+    }
+
+    if (percentual >= 90) {
+        return {
+            classe: "riscoAlto",
+            titulo: "Limite próximo",
+            descricao: `A previsão é de ${formatarMoedaBilling(dados.previsaoFechamento)} de ${formatarMoedaBilling(dados.orcamento)}.`,
+            percentual: percentual,
+            icone: "bi-exclamation-triangle-fill"
+        }
+    }
+
+    if (percentual >= 75) {
+        return {
+            classe: "riscoAtencao",
+            titulo: "Atenção ao orçamento",
+            descricao: `A previsão é de ${formatarMoedaBilling(dados.previsaoFechamento)} de ${formatarMoedaBilling(dados.orcamento)}.`,
+            percentual: percentual,
+            icone: "bi-exclamation-circle-fill"
+        }
+    }
+
+    return {
+        classe: "riscoBaixo",
+        titulo: "Tudo certo",
+        descricao: `Previsão de ${formatarMoedaBilling(dados.previsaoFechamento)} de ${formatarMoedaBilling(dados.orcamento)}. Restariam ${formatarMoedaBilling(restante)}.`,
+        percentual: percentual,
+        icone: "bi-check-circle-fill"
+    }
+}
+
+function preencherIndicadoresBilling(dados) {
+    const situacao = obterSituacaoOrcamento(dados)
+
+    const percentual = situacao.percentual == null ? 0 : situacao.percentual
+    const percentualBarra = Math.max(0, Math.min(percentual, 100))
+
+    const cartaoPrevisao = document.getElementById("cartaoPrevisao")
+    const cartaoAcumulado = document.getElementById("cartaoAcumulado")
+    const bannerOrcamento = document.getElementById("bannerOrcamento")
     const barra = document.getElementById("barraOrcamento")
 
-    document.getElementById("custoAcumulado").textContent =
-        formatarMoedaBilling(dados.custoAcumulado)
+    cartaoPrevisao.className = `cartaoIndicador cartaoPrevisao ${situacao.classe}`
+    cartaoAcumulado.className = `cartaoIndicador cartaoAcumulado ${situacao.classe}`
+    bannerOrcamento.className = `bannerOrcamento ${situacao.classe}`
 
-    if (dados.diaAtual > 0) {
-        document.getElementById("custoAcumuladoPeriodo").textContent =
-            `Até o dia ${dados.diaAtual}/${dados.mes}`
-    } else {
-        document.getElementById("custoAcumuladoPeriodo").textContent = "Sem dados ainda"
-    }
+    document.getElementById("iconeStatusOrcamento").className =
+        `bi ${situacao.icone}`
 
-    document.getElementById("previsaoFechamento").textContent =
-        formatarMoedaBilling(dados.previsaoFechamento)
+    document.getElementById("orcamentoStatus").textContent =
+        situacao.titulo
 
-    document.getElementById("previsaoFechamentoData").textContent =
-        `Projeção até ${dados.totalDias}/${dados.mes}`
+    document.getElementById("orcamentoConsumidoDescricao").textContent =
+        situacao.descricao
+
+    document.getElementById("custoAcumulado").textContent = dados.temDados
+        ? formatarMoedaBilling(dados.custoAcumulado)
+        : "--"
+
+    document.getElementById("custoAcumuladoPeriodo").textContent = dados.temDados
+        ? `Até ${dados.diaAtual}/${dados.mes} · atraso de aproximadamente 24h`
+        : "Sem dados ainda"
+
+    document.getElementById("previsaoFechamento").textContent = dados.temDados
+        ? formatarMoedaBilling(dados.previsaoFechamento)
+        : "--"
+
+    document.getElementById("previsaoFechamentoData").textContent = dados.temDados
+        ? `Média dos últimos ${dados.diasAnalisados} dias · ${dados.diasRestantes} dias restantes`
+        : "Aguardando dados de custos"
+
+    document.getElementById("tendenciaDiaria").textContent = dados.temDados
+        ? formatarMoedaBilling(dados.tendenciaDiaria)
+        : "--"
+
+    document.getElementById("tendenciaDiariaData").textContent = dados.temDados
+        ? `Média dos últimos ${dados.diasAnalisados} dias`
+        : "Sem dados no período"
 
     document.getElementById("orcamentoConsumido").textContent =
-        `${Math.round(consumido)}%`
+        situacao.percentual == null ? "--" : `${Math.round(percentual)}%`
 
-    document.getElementById("valorOrcamentoConsumido").textContent =
-        formatarMoedaBilling(dados.custoAcumulado)
+    document.getElementById("valorOrcamentoConsumido").textContent = dados.temDados
+        ? formatarMoedaBilling(dados.previsaoFechamento)
+        : "--"
 
-    document.getElementById("valorOrcamentoTotal").textContent =
-        formatarMoedaBilling(dados.orcamento)
-
-    if (dados.orcamento > 0 && disponivel >= 0) {
-        document.getElementById("orcamentoConsumidoDescricao").textContent =
-            `${formatarMoedaBilling(disponivel)} disponíveis`
-    } else if (dados.orcamento > 0) {
-        document.getElementById("orcamentoConsumidoDescricao").textContent =
-            `${formatarMoedaBilling(-disponivel)} acima do orçamento`
-    } else {
-        document.getElementById("orcamentoConsumidoDescricao").textContent =
-            "Defina um orçamento para acompanhar o consumo"
-    }
+    document.getElementById("valorOrcamentoTotal").textContent = dados.orcamento > 0
+        ? formatarMoedaBilling(dados.orcamento)
+        : "--"
 
     document.getElementById("preenchimentoOrcamento").style.width =
         `${percentualBarra}%`
 
-    barra.setAttribute("aria-valuenow", Math.min(Math.round(consumido), 100))
-    barra.classList.toggle("atencao", consumido >= 75 && consumido < 90)
-    barra.classList.toggle("critico", consumido >= 90)
+    barra.setAttribute("aria-valuenow", Math.round(percentualBarra))
 
-    document.getElementById("tendenciaDiaria").textContent =
-        formatarMoedaBilling(dados.tendenciaDiaria)
-
-    document.getElementById("tendenciaDiariaData").textContent =
-        `Iniciado em 01/${dados.mes}`
+    barra.setAttribute("aria-valuetext", situacao.percentual == null
+        ? "Projeção indisponível"
+        : `${Math.round(percentual)}% do orçamento projetado`)
 }
 
 function desenharEvolucaoCustos(dados) {
@@ -364,6 +470,8 @@ function corDoServico(nome, servicos) {
 }
 
 function descreverTipoDeUso(tipoUso) {
+    tipoUso = String(tipoUso || "")
+
     const detalhe = tipoUso.split(":")[1] || ""
 
     if (tipoUso.includes("BoxUsage")) {
@@ -467,15 +575,28 @@ function preencherGeradoresCusto(itens, servicos) {
         return
     }
 
+    const itensOrdenados = itens.slice()
+
+    itensOrdenados.sort(function (a, b) {
+        return numeroSeguro(b.valor) - numeroSeguro(a.valor)
+    })
+
     let total = 0
     let somaTop5 = 0
 
-    for (let i = 0; i < itens.length; i++) {
-        total += itens[i].valor
+    for (let i = 0; i < itensOrdenados.length; i++) {
+        itensOrdenados[i].valor = numeroSeguro(itensOrdenados[i].valor)
+        total += itensOrdenados[i].valor
 
         if (i < 5) {
-            somaTop5 += itens[i].valor
+            somaTop5 += itensOrdenados[i].valor
         }
+    }
+
+    if (total <= 0) {
+        selo.textContent = "Sem custos registrados"
+        lista.innerHTML = ""
+        return
     }
 
     selo.innerHTML =
@@ -483,8 +604,8 @@ function preencherGeradoresCusto(itens, servicos) {
 
     let linhas = ""
 
-    for (let i = 0; i < itens.length && i < limiteGeradoresCusto; i++) {
-        const item = itens[i]
+    for (let i = 0; i < itensOrdenados.length && i < limiteGeradoresCusto; i++) {
+        const item = itensOrdenados[i]
         const percentual = Math.round(item.valor / total * 100)
         const cor = corDoServico(item.servico, servicos)
         const descricao = descreverTipoDeUso(item.tipoUso)
@@ -734,7 +855,22 @@ async function carregarCustosAws() {
         )
     }
 
-    return resultado
+    if (!resultado || !Array.isArray(resultado.dias)) {
+        throw new Error("A resposta da AWS não contém a série diária de custos esperada.")
+    }
+
+    const servicos = Array.isArray(resultado.servicos) ? resultado.servicos : []
+    const tiposUso = Array.isArray(resultado.tiposUso) ? resultado.tiposUso : []
+
+    return {
+        diaAtual: numeroSeguro(resultado.diaAtual),
+        totalDias: numeroSeguro(resultado.totalDias),
+        dias: resultado.dias.map(function (valor) {
+            return numeroSeguro(valor)
+        }),
+        servicos: servicos,
+        tiposUso: tiposUso
+    }
 }
 
 async function carregarBillingInfraestrutura() {
@@ -778,24 +914,55 @@ async function carregarBillingInfraestrutura() {
     if (orcamentoDisponivel) {
         configurarModalOrcamento(idFuncionario, dados)
     } else {
-        document.getElementById("orcamentoConsumido").textContent = "--"
-        document.getElementById("valorOrcamentoConsumido").textContent = "--"
-        document.getElementById("valorOrcamentoTotal").textContent = "Indisponível"
+        document.getElementById("bannerOrcamento").className = "bannerOrcamento riscoIndefinido"
+
+        document.getElementById("orcamentoStatus").textContent =
+            "Orçamento indisponível"
 
         document.getElementById("orcamentoConsumidoDescricao").textContent =
             "Não foi possível carregar o orçamento."
 
+        document.getElementById("orcamentoConsumido").textContent = "--"
+        document.getElementById("valorOrcamentoConsumido").textContent = "--"
+        document.getElementById("valorOrcamentoTotal").textContent = "Indisponível"
+
+        document.getElementById("preenchimentoOrcamento").style.width = "0%"
         document.getElementById("abrirModalOrcamento").disabled = true
     }
 
     if (mensagemCustos != "") {
         document.getElementById("custoAcumulado").textContent = "--"
+        document.getElementById("custoAcumuladoPeriodo").textContent = "Dados indisponíveis"
+
         document.getElementById("previsaoFechamento").textContent = "--"
+        document.getElementById("previsaoFechamentoData").textContent = "Sem projeção"
+
         document.getElementById("tendenciaDiaria").textContent = "--"
+        document.getElementById("tendenciaDiariaData").textContent = "Sem dados no período"
+
         document.getElementById("seloGeradoresCusto").textContent = "Indisponível"
 
         document.getElementById("listaOtimizacao").innerHTML =
             `<p class="statusModalOrcamento">${escaparHtml(mensagemCustos)}</p>`
+
+        if (orcamentoDisponivel) {
+            document.getElementById("bannerOrcamento").className =
+                "bannerOrcamento riscoIndefinido"
+
+            document.getElementById("orcamentoStatus").textContent =
+                "Dados de custos indisponíveis"
+
+            document.getElementById("orcamentoConsumidoDescricao").textContent =
+                "Não foi possível calcular a previsão de fechamento."
+
+            document.getElementById("orcamentoConsumido").textContent = "--"
+            document.getElementById("valorOrcamentoConsumido").textContent = "--"
+
+            document.getElementById("valorOrcamentoTotal").textContent =
+                formatarMoedaBilling(dados.orcamento)
+
+            document.getElementById("preenchimentoOrcamento").style.width = "0%"
+        }
     }
 }
 
