@@ -30,6 +30,41 @@ function chavePlaca(hostname, numeroSerie) {
     return `${normalizar(hostname)}|${normalizar(numeroSerie)}`;
 }
 
+function montarLimitesPorPlaca(aeronaves) {
+    var limitesPorPlaca = new Map();
+
+    var campoPorTipo = {
+        CPU: "cpu",
+        RAM: "ram",
+        DISCO: "flash",
+        FLASH: "flash"
+    };
+
+    aeronaves.forEach(function (aeronave) {
+        aeronave.fmcs.forEach(function (fmc) {
+            fmc.placas.forEach(function (placa) {
+                var chave = chavePlaca(fmc.hostname, placa.numeroSerie);
+                var limites = {};
+
+                placa.componentes.forEach(function (componente) {
+                    var campo = campoPorTipo[String(componente.tipo).toUpperCase()];
+
+                    if (!campo) return;
+
+                    limites[campo] = {
+                        limiteAtencao: componente.limiteAtencao,
+                        limiteCritico: componente.limiteCritico
+                    };
+                });
+
+                limitesPorPlaca.set(chave, limites);
+            });
+        });
+    });
+
+    return limitesPorPlaca;
+}
+
 function maisRecente(datas) {
     return datas.filter(Boolean).reduce(function (maior, atual) {
         return !maior || Date.parse(atual) > Date.parse(maior)
@@ -322,35 +357,47 @@ function buscarVisaoGeral(req, res) {
     }
 
     return alertaRelatorioModel.contexto(idFuncionario, "GESTOR", null)
-        .then(function (contexto) {
-            return Promise.all([
-                dashboardAnalistaController.montarVisaoGeral(contexto, null, true),
-
-                alertaRelatorioModel.listarVinculosComStatus(contexto.empresaId, null),
-
-                detalheGoldModel.buscarSerieAgregadaEmpresa(
-                    contexto.computadores,
-                    periodo
-                ).catch(function (erro) {
-                    console.log(
-                        "Erro ao ler a série por minuto no S3:",
-                        erro.name || erro.code,
-                        erro.message
-                    );
-
-                    return {
-                        horas: [],
-                        aeronaves: [],
-                        placas: [],
-                        aviso: dashboardAnalistaController.explicarErroAws(erro)
-                    };
-                })
-            ]);
-        })
-        .then(function (resultados) {
+    .then(function (contexto) {
+        return Promise.all([
+            dashboardAnalistaController.montarVisaoGeral(contexto, null, true),
+            alertaRelatorioModel.listarVinculosComStatus(contexto.empresaId, null)
+        ]).then(function (resultados) {
             var frota = resultados[0];
             var todosVinculos = resultados[1];
-            var serie = resultados[2];
+
+            var limitesPorPlaca = montarLimitesPorPlaca(frota.aeronaves);
+
+            return detalheGoldModel.buscarSerieAgregadaEmpresa(
+                contexto.computadores,
+                periodo,
+                undefined,
+                limitesPorPlaca
+            ).catch(function (erro) {
+                console.log(
+                    "Erro ao ler a série por minuto no S3:",
+                    erro.name || erro.code,
+                    erro.message
+                );
+
+                return {
+                    horas: [],
+                    aeronaves: [],
+                    placas: [],
+                    aviso: dashboardAnalistaController.explicarErroAws(erro)
+                };
+            }).then(function (serie) {
+                return {
+                    frota: frota,
+                    todosVinculos: todosVinculos,
+                    serie: serie
+                };
+            });
+        });
+    })
+    .then(function (resultados) {
+           var frota = resultados.frota;
+            var todosVinculos = resultados.todosVinculos;
+            var serie = resultados.serie;
 
             var intervalo = limitesPeriodo(periodo);
 

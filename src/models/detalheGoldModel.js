@@ -4,11 +4,48 @@ const NIVEL_NUMERICO = { NORMAL: 0, ATENCAO: 1, CRITICO: 2 }
 const CAMPOS_NIVEL = ["cpu_nivel_predominante", "ram_nivel_predominante", "flash_nivel_predominante"]
 
 
-function piorNivelLinha(linha) {
-    return CAMPOS_NIVEL.reduce(function (pior, campo) {
-        var nivel = NIVEL_NUMERICO[linha[campo]]
-        return nivel !== undefined && nivel > pior ? nivel : pior
-    }, -1)
+function chavePlaca(hostname, numeroSerie) {
+    return `${String(hostname || "").trim().toLowerCase()}|${String(numeroSerie || "").trim().toLowerCase()}`;
+}
+
+function classificarMedia(valor, limites) {
+    var numero = numeroValido(valor);
+
+    if (numero === null || !limites) return -1;
+
+    var limiteAtencao = numeroValido(limites.limiteAtencao);
+    var limiteCritico = numeroValido(limites.limiteCritico);
+
+    if (limiteAtencao === null && limiteCritico === null) return -1;
+
+    if (limiteCritico !== null && numero >= limiteCritico) return 2;
+    if (limiteAtencao !== null && numero >= limiteAtencao) return 1;
+
+    return 0;
+}
+
+function piorNivelLinha(linha, limitesPorPlaca) {
+    var chave = chavePlaca(linha.hostname, linha.placa_serie);
+    var limites = limitesPorPlaca ? limitesPorPlaca.get(chave) : null;
+
+    var campos = [
+        { nivel: "cpu_nivel_predominante", media: "cpu_media", componente: "cpu" },
+        { nivel: "ram_nivel_predominante", media: "ram_media", componente: "ram" },
+        { nivel: "flash_nivel_predominante", media: "flash_media", componente: "flash" }
+    ];
+
+    return campos.reduce(function (pior, campo) {
+        var nivelExistente = NIVEL_NUMERICO[linha[campo.nivel]];
+
+        var nivel = nivelExistente !== undefined
+            ? nivelExistente
+            : classificarMedia(
+                linha[campo.media],
+                limites ? limites[campo.componente] : null
+            );
+
+        return nivel > pior ? nivel : pior;
+    }, -1);
 }
 
 function numeroValido(valor) {
@@ -129,7 +166,7 @@ function listarSerieDoHostname(cliente, bucket, prefixo, hostname, inicio) {
     })
 }
 
-function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente) {
+function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente, limitesPorPlaca) {
     var bucket = process.env.aws_s3_bucket || process.env.AWS_S3_BUCKET
     var regiao = process.env.aws_region || process.env.AWS_REGION
     if (!bucket || !regiao) return Promise.reject(new Error("Configure aws_region e aws_s3_bucket no ambiente do servidor."))
@@ -169,7 +206,7 @@ function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente) {
                 if (!Number.isFinite(ts) || ts < inicio) return
                 var hora = horaCheiaUtc(linha.ts)
                 if (!porHora.has(hora)) return
-                var nivel = piorNivelLinha(linha)
+                var nivel = piorNivelLinha(linha, limitesPorPlaca)
                 if (nivel > porHora.get(hora)) porHora.set(hora, nivel)
             })
             sevPorHostname.set(resultado.hostname, porHora)

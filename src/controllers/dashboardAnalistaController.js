@@ -228,7 +228,7 @@ function responderErro(res, erro) {
     return res.status(erro.code && erro.code.startsWith("ER_") ? 500 : 503).json({ mensagem: mensagem })
 }
 
-function montarVisaoGeral(contexto, idFuncionario) {
+function montarVisaoGeral(contexto, idFuncionario, incluirAlertasHistorico) {
     var avisos = new Set()
     function semGold(origem) {
         return function (erro) {
