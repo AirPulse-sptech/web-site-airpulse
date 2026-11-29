@@ -37,6 +37,7 @@ function podeAcessarPagina(pagina) {
         case "editarEmpresa.html": return cargo === "ADMIN"
         case "cadastroFuncionario.html": return cargo === "GESTOR"
         case "dashboardRelatorios.html": return cargo === "GESTOR"
+        case "billingInfraestrutura.html": return cargo === "ADMIN"
         case "gerenciarFuncionario.html": return cargo === "GESTOR"
         case "gerenciarAeronave.html": return cargo === "GESTOR"
         case "EditarUsuario.html": return cargo === "GESTOR"
@@ -79,21 +80,21 @@ function atualizarMenu() {
     if (menu && sessionStorage.getItem("cargoUsuario") === "GESTOR") {
         const pagina = window.location.pathname.split("/").pop()
         const paginasRelacionadas = {
-            "EditarUsuario.html": "gerenciarFuncionario.html",
             "verRelatorioGestor.html": "relatorioGestor.html",
-            "alertas.html": "dashboardGeral.html"
+            "alertas.html": "dashboardGeral.html",
+            // Cadastros e gestão de funcionários ficam só no Hub
+            "cadastroAeronave.html": "hubGestor.html",
+            "cadastroFmc.html": "hubGestor.html",
+            "cadastroFuncionario.html": "hubGestor.html",
+            "gerenciarFuncionario.html": "hubGestor.html",
+            "EditarUsuario.html": "hubGestor.html"
         }
         const paginaAtiva = paginasRelacionadas[pagina] || pagina
         const itens = [
-            { pagina: "dashboardGeral.html", nome: "Dashboard", icone: "bi-grid-1x2" },
             { pagina: "hubGestor.html", nome: "Hub", icone: "bi-house" },
-            { pagina: "cadastroFmc.html", nome: "Cadastrar FMC", icone: "bi-hdd-rack", id: "itemCadastrarFmc" },
-            { pagina: "cadastroFuncionario.html", nome: "Cadastrar Funcionário", icone: "bi-people", id: "itemCadastrarFuncionario" },
-            { pagina: "gerenciarFuncionario.html", nome: "Gerenciar Funcionário", icone: "bi-gear", id: "itemGerenciarFuncionario" },
-            { pagina: "cadastroAeronave.html", nome: "Cadastrar Aeronave", icone: "bi-airplane" },
+            { pagina: "dashboardGeral.html", nome: "Dashboard", icone: "bi-grid-1x2" },
             { pagina: "gerenciarAeronave.html", nome: "Gerenciar Aeronave", icone: "bi-airplane", id: "itemGerenciarAeronave" },
-            { pagina: "relatorioGestor.html", nome: "Relatórios", icone: "bi-file-earmark-text", id: "itemRelatorios" },
-            { pagina: "dashboardRelatorios.html", nome: "Produtividade dos funcionários", icone: "bi-file-earmark-bar-graph", id: "itemProdutividadeFuncionarios" }
+            { pagina: "relatorioGestor.html", nome: "Relatórios", icone: "bi-file-earmark-text", id: "itemRelatorios" }
         ]
 
         menu.setAttribute("aria-label", "Menu principal")
