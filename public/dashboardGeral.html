@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/mapa_calor.css">
     <link rel="stylesheet" href="css/dashboardGeral.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/visaoGeralAnalista.css">
     <title>AirPulse - Dashboard Geral</title>
     <link rel="stylesheet" href="css/painel.css">
 </head>
@@ -106,12 +107,19 @@
                             <div id="aviso" class="mut" role="status" aria-live="polite" hidden></div>
                         </div>
                         <div class="filtrosPeriodo" role="group" aria-label="Filtros de período">
-                            <button class="botaoFiltro selecionado" data-periodo="24" type="button" aria-pressed="true">Últimas 24 horas</button>
-                            <button class="botaoFiltro" data-periodo="6" type="button" aria-pressed="false">Últimas 6 horas</button>
+                            <button class="botaoFiltro selecionado" data-periodo="24" type="button" aria-pressed="true">
+                                Últimas 24 horas
+                            </button>
+                            <button class="botaoFiltro" data-periodo="168" type="button" aria-pressed="false">
+                                Últimos 7 dias
+                            </button>
+                            <button class="botaoFiltro" data-periodo="720" type="button" aria-pressed="false">
+                                Últimos 30 dias
+                            </button>
                         </div>
                     </div>
 
-                    <section class="kpis" id="kpis"></section>
+                    <section class="vgGradeKpi" id="kpis" aria-label="Indicadores da frota"></section>
 
                     <div class="dashboard-grid">
                         <section class="card">
@@ -120,7 +128,7 @@
                                 <span class="mut" id="fleet-total"></span>
                             </div>
                             <div class="fleet-wrap">
-                               <div class="donut-wrap">
+                                <div class="donut-wrap">
                                     <canvas id="pizza"></canvas>
                                 </div>
                                 <div class="fleet-legend" id="fleet-leg"></div>
@@ -132,7 +140,9 @@
                             <div class="card-head">
                                 <div>
                                     <h3>Mapa de calor: estado das aeronaves no período</h3>
-                                    <p class="mut">Cada célula representa uma hora. Use a seta para abrir os detalhes da aeronave.</p>
+                                    <p class="mut" id="mapa-descricao">
+                                        Cada célula representa uma hora. Use a seta para abrir os detalhes da aeronave.
+                                    </p>
                                 </div>
                                 <div class="legenda">
                                     <span class="legendaItem"><span class="ponto nivel1"></span>Normal</span>

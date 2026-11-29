@@ -68,14 +68,68 @@ function render() {
   $('#sub').textContent = `Última coleta: ${formatarDataHora(ultimaColeta)} · ${aeronaves.length} aeronaves · ${fmcs.length} FMCs · O período vale para o mapa de calor`;
   mostrarAviso((avisos || []).join(' '));
 
-  const indicadores = [
-    ['triangle', 'at', 'Exigem Atenção', semColeta ? '—' : contagem.critico + contagem.atencao, `${contagem.critico} crítica / ${contagem.atencao} em atenção`],
-    ['bell', 'cr', 'FMCs com Estado Crítico', semColeta ? '—' : fmcsCriticos, 'na última coleta'],
-    ['bell', 'at', 'Alertas Ativos', semColeta ? '—' : somar(fmcs, 'ocorrencias'), `Críticos: ${somar(fmcs, 'criticas')} · última coleta`],
-    ['activity', 'nu', 'Aguardando Relatório', semColeta ? '—' : aguardando, `aeronaves · ${emAnalise} em análise`]
-  ];
-  $('#kpis').innerHTML = indicadores.map(([icone, cor, titulo, valor, legenda]) =>
-    `<div class="k"><div class="k-icon ${cor}">${icon(icone, 16)}</div><div class="k-body"><small>${titulo}</small><b>${valor}</b><em>${legenda}</em></div></div>`).join('');
+const totalOcorrencias = somar(fmcs, 'ocorrencias');
+const totalCriticas = somar(fmcs, 'criticas');
+
+const indicadores = [
+    {
+        titulo: 'Exigem Atenção',
+        icone: 'bi-exclamation-triangle',
+        cor: 'atencao',
+        valor: semColeta ? '—' : contagem.critico + contagem.atencao,
+        descricao: 'Aeronaves em estado crítico ou em atenção',
+        rodape: `<strong class="critico">${contagem.critico} críticas</strong>
+                 <strong class="atencao">${contagem.atencao} em atenção</strong>`
+    },
+    {
+        titulo: 'FMCs com Estado Crítico',
+        icone: 'bi-cpu',
+        cor: 'critico',
+        valor: semColeta ? '—' : fmcsCriticos,
+        descricao: 'FMCs em estado crítico na última coleta',
+        rodape: `<span>${fmcs.length} FMCs monitorados</span>`
+    },
+    {
+        titulo: 'Alertas Ativos',
+        icone: 'bi-bell',
+        cor: 'atencao',
+        valor: semColeta ? '—' : totalOcorrencias,
+        descricao: 'Ocorrências registradas nos FMCs',
+        rodape: `<strong class="critico">${totalCriticas}</strong>
+                 <span>alertas críticos</span>`
+    },
+    {
+        titulo: 'Aguardando Relatório',
+        icone: 'bi-file-earmark-text',
+        cor: 'escuro',
+        valor: semColeta ? '—' : aguardando,
+        descricao: 'Aeronaves aguardando relatório',
+        rodape: `<strong>${emAnalise}</strong>
+                 <span>em análise</span>`
+    }
+];
+
+$('#kpis').innerHTML = indicadores.map(indicador => `
+    <article class="vgCardKpi">
+        <div class="vgCardKpiTopo">
+            <h3>${indicador.titulo}</h3>
+            <span class="vgIconeKpi ${indicador.cor}">
+                <i class="bi ${indicador.icone}" aria-hidden="true"></i>
+            </span>
+        </div>
+
+        <strong class="vgValorKpi ${indicador.cor}">
+            ${indicador.valor}
+        </strong>
+
+        <p class="vgDescricaoKpi">${indicador.descricao}</p>
+
+        <div class="vgRodapeKpi">
+            ${indicador.rodape}
+        </div>
+    </article>
+`).join('');
+
 
   desenharPizza(contagem, aeronaves.length);
   montarMapaCalor();
@@ -109,37 +163,113 @@ function desenharPizza(contagem, total) {
 
 
 function montarMapaCalor() {
-  const { horas, heatmap, aeronaves } = S.dados;
-  const mapa = $('#mapa');
-  const severidades = new Map(heatmap.map(item => [item.idAeronave, item.sev]));
-  const comSerie = aeronaves.filter(aeronave => severidades.has(aeronave.idAeronave));
+    const { horas, heatmap, aeronaves } = S.dados;
+    const mapa = $('#mapa');
 
-  if (!comSerie.length) {
-    mapa.innerHTML = '<p class="mut">Nenhuma aeronave com série por minuto disponível.</p>';
-    return;
-  }
-  mapa.style.setProperty('--totalCelulas', horas.length);
+    const TOTAL_CELULAS = 24;
 
-  const marcos = horas.filter((_, indice) => indice % 2 === 0);
-  const cabecalho = `<div class="mapaLinha"><div class="mapaDatas" style="grid-template-columns:repeat(${marcos.length},minmax(0,1fr))">
-    ${marcos.map(hora => `<span>${formatarHora(hora)}</span>`).join('')}</div></div>`;
+    const severidades = new Map(
+        heatmap.map(item => [item.idAeronave, item.sev])
+    );
 
-  const linhas = comSerie.map(aeronave => {
-    const nome = escapar(aeronave.nome);
-    const celulas = severidades.get(aeronave.idAeronave).map((estado, indice) => {
-      const nivel = estado < 0 ? 0 : NIVEIS_DO_ESTADO[estado];
-      const texto = estado < 0 ? 'Sem dados' : NOMES_SEVERIDADE[estado];
-      return `<div class="celula nivel${nivel}" title="${nome} · ${formatarDataHora(horas[indice])}: ${texto}"></div>`;
+    const comSerie = aeronaves.filter(aeronave =>
+        severidades.has(aeronave.idAeronave)
+    );
+
+    $('#mapa-descricao').textContent =
+        'Cada célula representa um intervalo do período selecionado e mostra o pior estado registrado nesse intervalo.';
+
+    if (!comSerie.length) {
+        mapa.innerHTML = '<p class="mut">Nenhuma aeronave com série disponível para este período.</p>';
+        return;
+    }
+
+    mapa.style.setProperty('--totalCelulas', TOTAL_CELULAS);
+
+    // Divide as horas em 24 intervalos.
+    const intervalos = [];
+
+    for (let i = 0; i < TOTAL_CELULAS; i++) {
+        const inicio = Math.floor(i * horas.length / TOTAL_CELULAS);
+        const fim = Math.floor((i + 1) * horas.length / TOTAL_CELULAS);
+
+        intervalos.push({
+            inicio: inicio,
+            fim: Math.max(inicio + 1, fim)
+        });
+    }
+
+    // Exibe seis referências de horário ou data no cabeçalho.
+    const indicesMarcos = [0, 4, 8, 12, 16, 20];
+
+    const marcos = indicesMarcos.map(indice => {
+        const intervalo = intervalos[indice];
+        const hora = horas[intervalo.inicio];
+
+        if (S.periodo === 24) {
+            return formatarHora(hora);
+        }
+
+        return new Date(hora).toLocaleDateString('pt-BR', {
+            timeZone: FUSO,
+            day: '2-digit',
+            month: '2-digit'
+        });
+    });
+
+    const cabecalho = `
+        <div class="mapaLinha">
+            <div class="mapaDatas"
+                style="grid-template-columns:repeat(${marcos.length},minmax(0,1fr))">
+                ${marcos.map(marco => `<span>${marco}</span>`).join('')}
+            </div>
+        </div>
+    `;
+
+    const linhas = comSerie.map(aeronave => {
+        const nome = escapar(aeronave.nome);
+        const serie = severidades.get(aeronave.idAeronave);
+
+        const celulas = intervalos.map(intervalo => {
+            let piorEstado = -1;
+
+            for (let i = intervalo.inicio; i < intervalo.fim; i++) {
+                const estado = serie[i] ?? -1;
+                piorEstado = Math.max(piorEstado, estado);
+            }
+
+            const nivel = piorEstado < 0
+                ? 0
+                : NIVEIS_DO_ESTADO[piorEstado];
+
+            const texto = piorEstado < 0
+                ? 'Sem dados'
+                : NOMES_SEVERIDADE[piorEstado];
+
+            const inicio = formatarDataHora(horas[intervalo.inicio]);
+            const fim = formatarDataHora(horas[intervalo.fim - 1]);
+
+            return `
+                <div class="celula nivel${nivel}"
+                    title="${nome} · ${inicio} até ${fim}: ${texto}">
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="mapaLinha">
+                <div class="mapaRotulo">${nome}</div>
+                <div class="mapaCelulas">${celulas}</div>
+                <button class="mapaSeta" type="button"
+                    data-id="${aeronave.idAeronave}"
+                    aria-label="Ver detalhes de ${nome}">
+                    ›
+                </button>
+            </div>
+        `;
     }).join('');
-    return `
-      <div class="mapaLinha">
-        <div class="mapaRotulo">${nome}</div>
-        <div class="mapaCelulas">${celulas}</div>
-        <button class="mapaSeta" type="button" data-id="${aeronave.idAeronave}" aria-label="Ver detalhes de ${nome}">›</button>
-      </div>`;
-  }).join('');
 
-  mapa.innerHTML = cabecalho + linhas;
+    mapa.innerHTML = cabecalho + linhas;
 }
 
 function buildList() {

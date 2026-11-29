@@ -193,12 +193,6 @@
     color: var(--textPrimary);
 }
 
-@container dash (min-width: 720px) {
-    .dashboard-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
 @container dash (min-width: 620px) and (max-width: 959px) {
     .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -214,9 +208,9 @@
 }
 
 @container dash (min-width: 720px) {
-    .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .heat-card,
-    .aircraft-card { grid-column: 1 / -1; }
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .dashboard-grid > .card,

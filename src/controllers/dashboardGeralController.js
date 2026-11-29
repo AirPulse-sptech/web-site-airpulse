@@ -4,7 +4,7 @@ var relatorioModel = require("../models/relatorioModel")
 var detalheGoldModel = require("../models/detalheGoldModel")
 
 const PESO_STATUS_RELATORIO = { aguardando: 2, em_analise: 1, publicado: 0 }
-const PERIODOS_PERMITIDOS = [6, 24]
+const PERIODOS_PERMITIDOS = [24, 168, 720]
 
 function idValido(id) {
     return Number.isSafeInteger(id) && id > 0
