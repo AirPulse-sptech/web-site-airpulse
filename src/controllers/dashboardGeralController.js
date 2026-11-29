@@ -83,7 +83,11 @@ function buscarVisaoGeral(req, res) {
             return Promise.all([
                 dashboardAnalistaController.montarVisaoGeral(contexto), // sem idFuncionario = estrutura completa da empresa
                 alertaRelatorioModel.listarVinculosComStatus(contexto.empresaId, null),
-                detalheGoldModel.buscarSerieAgregadaEmpresa(contexto.computadores, periodo)
+                                detalheGoldModel.buscarSerieAgregadaEmpresa(contexto.computadores, periodo)
+                    .catch(function (erro) {
+                        console.log("Erro ao ler a série por minuto no S3:", erro.name || erro.code, erro.message)
+                        return { horas: [], aeronaves: [], aviso: dashboardAnalistaController.explicarErroAws(erro) }
+                    })
             ]).then(function (resultados) {
                 var frota = resultados[0]
                 var vinculos = resultados[1]
@@ -102,9 +106,12 @@ function buscarVisaoGeral(req, res) {
                         return b.minutosAcimaCriticoTotal - a.minutosAcimaCriticoTotal
                     })
 
+                    var avisos = new Set(frota.avisos)
+                    if (heatmap.aviso) avisos.add(heatmap.aviso)
+
                     res.status(200).json({
                         ultimaColeta: frota.ultimaColeta,
-                        avisos: frota.avisos,
+                        avisos: Array.from(avisos),
                         aeronaves: frota.aeronaves,
                         horas: heatmap.horas,
                         heatmap: heatmap.aeronaves

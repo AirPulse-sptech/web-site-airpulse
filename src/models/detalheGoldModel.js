@@ -27,7 +27,7 @@ function gerarHoras(periodoHoras) {
     return horas
 }
 
-function listarSerieDoHostname(cliente, bucket, prefixo, hostname) {
+function listarSerieDoHostname(cliente, bucket, prefixo, hostname, inicio) {
     var pasta = `${prefixo}hostname=${hostname}/`
     var sinal = AbortSignal.timeout(45000)
 
@@ -43,20 +43,25 @@ function listarSerieDoHostname(cliente, bucket, prefixo, hostname) {
             })
     }
 
-    return listarPagina(undefined, []).then(function (arquivos) {
-        if (arquivos.length == 0) return null // sem arquivo -> hostname fica de fora do heatmap
-
-        var maisRecente = arquivos.reduce(function (maior, arquivo) {
-            return new Date(arquivo.LastModified) > new Date(maior.LastModified) ? arquivo : maior
-        })
-
-        return cliente.send(new s3.GetObjectCommand({ Bucket: bucket, Key: maisRecente.Key }), { abortSignal: sinal })
+    function ler(objeto) {
+        return cliente.send(new s3.GetObjectCommand({ Bucket: bucket, Key: objeto.Key }), { abortSignal: sinal })
             .then(function (resposta) { return resposta.Body.transformToString() })
             .then(function (texto) {
                 var dados = JSON.parse(texto)
                 if (!Array.isArray(dados)) throw new Error("O JSON de série deve conter uma lista.")
                 return dados
             })
+    }
+
+    return listarPagina(undefined, []).then(function (arquivos) {
+        if (arquivos.length == 0) return null // sem arquivo -> hostname fica de fora do heatmap
+
+        // cada coleta gera um arquivo: lê todos os que foram gravados dentro do período
+        var doPeriodo = arquivos.filter(function (arquivo) {
+            return !arquivo.LastModified || new Date(arquivo.LastModified).getTime() >= inicio
+        })
+
+        return Promise.all(doPeriodo.map(ler)).then(function (listas) { return [].concat(...listas) })
     })
 }
 
@@ -84,7 +89,7 @@ function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente) {
     var hostnames = [...new Set(computadores.map(function (c) { return c.hostname }))]
 
     return Promise.all(hostnames.map(function (hostname) {
-        return listarSerieDoHostname(conexao, bucket, prefixo, hostname)
+        return listarSerieDoHostname(conexao, bucket, prefixo, hostname, inicio)
             .then(function (linhas) { return { hostname: hostname, linhas: linhas } })
     })).then(function (resultadosPorHost) {
         var sevPorHostname = new Map()
