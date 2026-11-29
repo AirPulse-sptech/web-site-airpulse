@@ -200,20 +200,20 @@ function carregarEmpresa() {
       if (resposta.ok) {
         return resposta.json().then(function (lista) {
           if (lista.length === 0) {
-            alert("Empresa não encontrada.")
+            sessionStorage.setItem("erroListaEmpresas", "Empresa não encontrada.")
             window.location.href = "empresasCadastradas.html"
           } else {
             preencherCampos(lista[0])
           }
         })
       } else {
-        alert("Não foi possível carregar os dados da empresa.")
+        sessionStorage.setItem("erroListaEmpresas", "Não foi possível carregar os dados da empresa.")
         window.location.href = "empresasCadastradas.html"
       }
     })
     .catch(function (erro) {
       console.error("Erro na requisição:", erro)
-      alert("Erro de conexão com o servidor.")
+      mostrarErroPainel("Erro de conexão com o servidor.")
     })
 }
 
@@ -289,9 +289,9 @@ function salvarAlteracoes() {
       return resposta.text().then(function (textoErro) {
         try {
           var erroJson = JSON.parse(textoErro)
-          alert(erroJson.mensagem || textoErro)
+          mostrarErroPainel(erroJson.mensagem || textoErro)
         } catch (e) {
-          alert(textoErro || "Houve um erro ao salvar as alterações.")
+          mostrarErroPainel(textoErro || "Houve um erro ao salvar as alterações.")
         }
         avancar.disabled = false
         avancar.textContent = "Salvar alterações"
@@ -300,7 +300,7 @@ function salvarAlteracoes() {
   })
   .catch(function (erro) {
     console.error("Erro na requisição:", erro)
-    alert("Erro de conexão com o servidor. Verifique se o servidor backend está rodando no terminal (npm start ou node app.js em http://localhost:3333).")
+    mostrarErroPainel("Erro de conexão com o servidor. Tente novamente.")
     avancar.disabled = false
     avancar.textContent = "Salvar alterações"
   })

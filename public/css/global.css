@@ -20,6 +20,18 @@
     --borderMedium: #D6D2ED;
     --colorError: #C52233;
     --colorSuccess: #087A55;
+    --statusNormal: #16A34A;
+    --statusNormalText: #15803D;
+    --statusNormalBg: #DCFCE7;
+    --statusAttention: #F97316;
+    --statusAttentionText: #C2410C;
+    --statusAttentionBg: #FFEDD5;
+    --statusCritical: #E11D48;
+    --statusCriticalText: #BE123C;
+    --statusCriticalBg: #FFE4E9;
+    --statusNeutral: #94A3B8;
+    --statusNeutralText: #475569;
+    --statusNeutralBg: #EEF0F6;
     --fontHeading: 'Sora', sans-serif;
     --fontBody: 'Inter', sans-serif;
 }

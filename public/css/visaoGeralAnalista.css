@@ -11,25 +11,25 @@
     --vgTextoCard: #2d3959;
     --vgTextoSuave: #5a6aa3;
     --vgTextoRodape: #637089;
-    --vgAzul: #0755ff;
-    --vgCriticoPonto: #ff354f;
-    --vgCriticoTexto: #c8102e;
-    --vgCriticoFundo: #ffecef;
+    --vgAzul: var(--colorPrimary);
+    --vgCriticoPonto: var(--statusCritical);
+    --vgCriticoTexto: var(--statusCriticalText);
+    --vgCriticoFundo: var(--statusCriticalBg);
     --vgCriticoTinta: #fff1f3;
-    --vgAtencaoPonto: #ffa000;
-    --vgAtencaoTexto: #a35f00;
-    --vgAtencaoFundo: #fff4e8;
+    --vgAtencaoPonto: var(--statusAttention);
+    --vgAtencaoTexto: var(--statusAttentionText);
+    --vgAtencaoFundo: var(--statusAttentionBg);
     --vgAtencaoTinta: #fff7ec;
-    --vgNormalPonto: #18be70;
-    --vgNormalTexto: #067a45;
-    --vgNormalFundo: #e5fbef;
+    --vgNormalPonto: var(--statusNormal);
+    --vgNormalTexto: var(--statusNormalText);
+    --vgNormalFundo: var(--statusNormalBg);
     --vgNormalTinta: #effaf4;
-    --vgSemDadosPonto: #9aa3bf;
-    --vgSemDadosTexto: #5a6380;
-    --vgSemDadosFundo: #eef0f6;
-    --vgKpiCritico: #e11d48;
+    --vgSemDadosPonto: var(--statusNeutral);
+    --vgSemDadosTexto: var(--statusNeutralText);
+    --vgSemDadosFundo: var(--statusNeutralBg);
+    --vgKpiCritico: var(--statusCritical);
     --vgKpiCriticoFundo: #fff1f2;
-    --vgKpiAtencao: #f97316;
+    --vgKpiAtencao: var(--statusAttention);
     --vgKpiAtencaoFundo: #fff7ed;
     --vgKpiEscuroFundo: #eef0ff;
 }
@@ -40,9 +40,9 @@
 }
 
 .mainWrapper > main.vgConteudo {
-    width: min(94%, 1180px);
-    padding: 32px 0 48px;
-    gap: 32px;
+    width: min(94%, var(--painel-content-width));
+    padding: 24px 0 40px;
+    gap: var(--painel-gap);
     color: var(--vgTexto);
     font-family: var(--fontBody);
 }
@@ -77,14 +77,6 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-}
-
-.vgCabecalho h1 {
-    font-family: var(--fontHeading);
-    font-size: 34px;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--vgTexto);
 }
 
 .vgCabecalho p {
@@ -244,6 +236,8 @@
 
 .vgSeletorUnidade {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 4px;
     padding: 4px;
     border-radius: 12px;
@@ -948,10 +942,10 @@
 }
 
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
     .mainWrapper > main.vgConteudo {
-        padding-top: 24px;
-        gap: 24px;
+        width: 100%;
+        padding: 20px 16px 40px;
     }
 }
 
@@ -967,10 +961,6 @@
 
     .vgPlacaMonitorada {
         gap: 12px;
-    }
-
-    .vgCabecalho h1 {
-        font-size: 26px;
     }
 
     .vgResumoEstado {

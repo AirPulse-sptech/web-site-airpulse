@@ -40,13 +40,15 @@
     font-family: var(--fontBody);
 }
 
-.paginaInterna h1 {
+.appLayout .mainWrapper main h1 {
     margin: 0;
+    font-family: var(--fontHeading);
     font-size: 28px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -.7px;
     text-align: left;
+    color: var(--textPrimary);
 }
 
 .paginaInterna h2 {
@@ -61,6 +63,10 @@
     font-size: 14px;
     font-weight: 700;
     line-height: 1.3;
+}
+
+.appLayout .mainWrapper main h1 span {
+    font-family: inherit;
 }
 
 .paginaInterna :is(.subtitle, .gfSubtitulo, .rgSubtitulo, .eaSubtitulo, .subtituloAlertas) {
@@ -142,6 +148,21 @@
     line-height: 1.5;
 }
 
+.paginaInterna :is(.inputGroup, .field, .filtroCampo) > :is(input:not([type="hidden"], [type="radio"], [type="checkbox"], [readonly], :disabled), select:not(:disabled), textarea:not([readonly], :disabled)) {
+    background-color: var(--bgInput);
+    border-color: var(--borderMedium);
+    color: var(--textPrimary);
+}
+
+.appLayout :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--colorPrimary);
+    outline-offset: 2px;
+}
+
+.appLayout #sidebar :is(a, button):focus-visible {
+    outline-color: var(--colorWhite);
+}
+
 .paginaInterna :is(.filtroCampo select, .selectAgrupar) {
     padding-right: 36px;
 }
@@ -159,7 +180,7 @@
     pointer-events: none;
 }
 
-.paginaInterna :is(.button, .btnVoltar, .btnProximo, .gfBtnEditar, .rgBtnVer, .eaBtnCard, .eaBtnGrande, .botaoAdicionarAnalista, .botaoEstrutura, .botaoAbrir) {
+.appLayout :is(.button, .btnVoltar, .btnProximo, .gfBtnEditar, .rgBtnVer, .eaBtnCard, .eaBtnGrande, .botaoAdicionarAnalista, .botaoEstrutura, .botaoAbrir, .hbAbrir) {
     min-height: 36px;
     height: auto;
     padding: 8px 12px;
@@ -167,6 +188,43 @@
     font-size: 12px;
     font-weight: 700;
     line-height: 1.5;
+}
+
+.appLayout :is(.buttonPrimary, .btnProximo, .eaBtnGrande.salvar):not(:disabled) {
+    background: var(--colorPrimary);
+    color: var(--colorWhite);
+    border-color: var(--colorPrimary);
+}
+
+.appLayout :is(.buttonPrimary, .btnProximo, .eaBtnGrande.salvar):not(:disabled):hover {
+    background: var(--colorPrimaryDark);
+    border-color: var(--colorPrimaryDark);
+}
+
+.appLayout :is(.buttonSecondary, .btnVoltar, .eaBtnGrande.cancelar):not(:disabled) {
+    background: var(--bgSurface);
+    color: var(--colorPrimary);
+    border: 1px solid var(--borderMedium);
+}
+
+.appLayout :is(.buttonSecondary, .btnVoltar, .eaBtnGrande.cancelar):not(:disabled):hover {
+    background: var(--colorPrimarySoft);
+}
+
+.appLayout .backLink {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--colorPrimary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.appLayout .backLink:hover {
+    text-decoration: underline;
 }
 
 .paginaInterna :is(.gfFiltro, .rgFiltro, .eaFiltro, button.filtro) {
@@ -229,12 +287,89 @@
     padding: var(--painel-card-padding);
 }
 
-.paginaInterna :is(.gfStatus, .rgTag, .eaStatus, .statusTag) {
+.appLayout :is(.gfStatus, .rgTag, .eaStatus, .statusTag, .hbEtiqueta, .status-pill, .vgEtiqueta, .statusEmpresa) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
     min-height: 28px;
     height: auto;
     padding: 4px 10px;
+    border-radius: 999px;
     font-size: 12px;
+    font-weight: 700;
     line-height: 1.5;
+}
+
+.appLayout :is(.gfStatus, .rgTag, .eaStatus, .statusTag, .hbEtiqueta, .status-pill, .statusEmpresa)::before {
+    content: "";
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.appLayout .vgEtiqueta .vgPonto {
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+}
+
+.appLayout :is(.gfStatus, .rgTag, .eaStatus, .statusTag, .hbEtiqueta, .status-pill, .vgEtiqueta, .statusEmpresa) {
+    &.normal, &.ativo, &.publicado, &.status-normal {
+        background: var(--statusNormalBg);
+        color: var(--statusNormalText);
+    }
+
+    &.atencao, &.revisao, &.status-attention {
+        background: var(--statusAttentionBg);
+        color: var(--statusAttentionText);
+    }
+
+    &.critico, &.status-critical {
+        background: var(--statusCriticalBg);
+        color: var(--statusCriticalText);
+    }
+
+    &.inativo, &.rascunho, &.semDados, &.status-nodata, &.rgTag:not(.normal, .atencao, .critico) {
+        background: var(--statusNeutralBg);
+        color: var(--statusNeutralText);
+    }
+}
+
+.painelAviso {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--statusCritical);
+    border-radius: 8px;
+    color: var(--statusCriticalText);
+    background: var(--statusCriticalBg);
+}
+
+.painelAviso [role="alert"] {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.painelAviso button {
+    flex: none;
+    min-width: 36px;
+    min-height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.painelAviso button:hover {
+    background: var(--bgSurface);
 }
 
 .paginaInterna .gfAvatar {
@@ -292,10 +427,6 @@
     min-width: 0;
 }
 
-.paginaInterna .eaVoltar {
-    margin-bottom: 0;
-}
-
 .paginaInterna .barraFiltros {
     flex-wrap: wrap;
 }
@@ -336,7 +467,7 @@
 }
 
 @media (max-width: 600px) {
-    .paginaInterna h1 {
+    .appLayout .mainWrapper main h1 {
         font-size: 25px;
     }
 

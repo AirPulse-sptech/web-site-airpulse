@@ -23,14 +23,6 @@
 }
 
 
-.eaVoltar {
-    display: inline-block;
-    margin-bottom: 20px;
-    font-size: 14px;
-    color: var(--eaRoxo);
-    text-decoration: none;
-}
-
 .eaTitulo {
     font-size: 28px;
     font-weight: 700;

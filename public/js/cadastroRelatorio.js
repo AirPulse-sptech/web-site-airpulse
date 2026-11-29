@@ -560,7 +560,7 @@ function abrirRelatorio(id) {
     })
     .catch(function (erro) {
       console.error(erro)
-      alert("Não foi possível abrir este relatório.")
+      mostrarErroPainel("Não foi possível abrir este relatório.")
     })
 }
 
@@ -658,15 +658,15 @@ function salvarRelatorio(status) {
       return resposta.text().then(function (textoErro) {
         try {
           const erroJson = JSON.parse(textoErro)
-          alert(erroJson.mensagem || erroJson || "Houve um erro ao salvar o relatório.")
+          mostrarErroPainel(erroJson?.mensagem || (typeof erroJson === "string" && erroJson) || "Houve um erro ao salvar o relatório.")
         } catch (e) {
-          alert(textoErro || "Houve um erro ao salvar o relatório.")
+          mostrarErroPainel(textoErro || "Houve um erro ao salvar o relatório.")
         }
       })
     })
     .catch(function (erro) {
       console.error("Erro na requisição:", erro)
-      alert("Erro de conexão com o servidor. Verifique se o back-end está rodando (npm start).")
+      mostrarErroPainel("Erro de conexão com o servidor. Tente novamente.")
     })
     .finally(function () {
       botao.textContent = textoBotao

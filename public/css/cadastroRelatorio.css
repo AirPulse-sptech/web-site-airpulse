@@ -10,12 +10,12 @@
   --azulSuave: var(--colorPrimarySoft);
   --corSucesso: var(--colorSuccess);
   --sombraPadrao: 0 18px 50px rgba(26, 35, 126, 0.1);
-  --corNormal: #16A34A;
-  --corAlerta: #B45309;
-  --fundoAlerta: #FEF3C7;
-  --corCritico: #B91C1C;
-  --fundoSucesso: #E4FBF3;
-  --fundoNeutro: #EEF0F6;
+  --corNormal: var(--statusNormal);
+  --corAlerta: var(--statusAttentionText);
+  --fundoAlerta: var(--statusAttentionBg);
+  --corCritico: var(--statusCriticalText);
+  --fundoSucesso: var(--statusNormalBg);
+  --fundoNeutro: var(--statusNeutralBg);
 }
 
 .listaAlertasRelatorio {

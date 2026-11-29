@@ -23,7 +23,7 @@ function verificarSessao() {
 function obterPaginaInicial() {
     switch (sessionStorage.getItem("cargoUsuario")) {
         case "ADMIN": return "cadastroEmpresa.html"
-        case "GESTOR": return "dashboardGeral.html"
+        case "GESTOR": return "hubGestor.html"
         case "ANALISTA": return "dashboardPrincipalAnalista.html"
         default: return "login.html"
     }
@@ -91,7 +91,7 @@ function atualizarMenu() {
         const itens = [
             { pagina: "hubGestor.html", nome: "Hub", icone: "bi-house" },
             { pagina: "dashboardGeral.html", nome: "Dashboard", icone: "bi-grid-1x2" },
-            { pagina: "gerenciarAeronave.html", nome: "Gerenciar Aeronave", icone: "bi-airplane", id: "itemGerenciarAeronave" },
+            { pagina: "gerenciarAeronave.html", nome: "Gerenciamento de aeronaves", icone: "bi-airplane", id: "itemGerenciarAeronave" },
             { pagina: "relatorioGestor.html", nome: "Relatórios", icone: "bi-file-earmark-text", id: "itemRelatorios" }
         ]
 
@@ -142,6 +142,31 @@ function validarSessao() {
 function limparSessao() {
     sessionStorage.clear()
     window.location.replace("login.html")
+}
+
+function mostrarErroPainel(mensagem) {
+    const painel = document.querySelector(".appLayout main")
+    let aviso = painel.querySelector(".painelAviso")
+
+    if (!aviso) {
+        aviso = document.createElement("div")
+        aviso.className = "painelAviso"
+
+        const texto = document.createElement("p")
+        texto.setAttribute("role", "alert")
+
+        const fechar = document.createElement("button")
+        fechar.type = "button"
+        fechar.setAttribute("aria-label", "Dispensar aviso")
+        fechar.textContent = "×"
+        fechar.addEventListener("click", () => aviso.remove())
+
+        aviso.append(texto, fechar)
+        painel.prepend(aviso)
+    }
+
+    aviso.querySelector("[role='alert']").textContent = mensagem
+    aviso.scrollIntoView({ block: "nearest" })
 }
 
 function aguardar() {
