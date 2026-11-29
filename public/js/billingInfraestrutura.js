@@ -117,16 +117,10 @@ function criarDadosBilling(orcamento, custos) {
 
     acumulado = arredondar(acumulado)
 
-    const diasAnalisados = Math.min(7, diaAtual)
-
-    let somaUltimosDias = 0
-
-    for (let i = diaAtual - diasAnalisados; i < diaAtual; i++) {
-        somaUltimosDias += numeroSeguro(diasCustos[i])
-    }
+    const diasAnalisados = diaAtual
 
     const mediaDiaria = diasAnalisados > 0
-        ? somaUltimosDias / diasAnalisados
+        ? acumulado / diasAnalisados
         : 0
 
     const diasRestantes = Math.max(totalDias - diaAtual, 0)
