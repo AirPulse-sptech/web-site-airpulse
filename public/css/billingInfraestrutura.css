@@ -1,0 +1,1420 @@
+.dashboard .indicadoresBilling {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    container-type: inline-size;
+}
+
+.indicadoresBilling .cartaoIndicador {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    min-height: 132px;
+    padding: 13px 14px 11px;
+    gap: 0;
+    border: 1px solid #e6e9f2;
+    border-radius: 9px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(25, 40, 80, 0.035);
+}
+
+.indicadoresBilling .cartaoIndicador > div:last-child {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    gap: 0;
+}
+
+.indicadoresBilling .cartaoIndicador h2 {
+    width: 100%;
+    min-height: 0;
+    margin: 0 0 7px;
+    padding-right: 30px;
+    align-self: stretch;
+    color: #303957;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: left;
+}
+
+.indicadoresBilling .valorIndicador {
+    display: block;
+    height: auto;
+    min-height: 28px;
+    margin: 0 0 4px;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.12;
+    white-space: nowrap;
+}
+
+.indicadoresBilling .cartaoTendencia .valorIndicador {
+    color: #6750e8;
+}
+
+.indicadoresBilling .cartaoPrevisao .valorIndicador {
+    font-size: 29px;
+}
+
+.indicadoresBilling .cartaoIndicador p {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    min-height: 0;
+    margin: 0;
+    color: #56617d;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.indicadoresBilling .cartaoIndicador > div:last-child > p:last-child {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #edf0f6;
+}
+
+.indicadoresBilling .caixaIcone {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border: 1px solid;
+    border-radius: 5px;
+}
+
+.indicadoresBilling .caixaIcone.azul {
+    color: #7658df;
+    border-color: #d9cefa;
+    background: #f4f0ff;
+}
+
+.indicadoresBilling .caixaIcone.laranja {
+    color: #ed913e;
+    border-color: #f6d6b7;
+    background: #fff6ed;
+}
+
+.indicadoresBilling .caixaIcone.verde {
+    color: #269b62;
+    border-color: #bce5ce;
+    background: #effaf3;
+}
+
+.indicadoresBilling .caixaIcone.vermelho {
+    color: #d94b6a;
+    border-color: #f2c4d0;
+    background: #fff1f4;
+}
+
+.indicadoresBilling .caixaIcone .icone {
+    width: auto;
+    height: auto;
+    font-size: 12px;
+}
+
+.linhaValor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.linhaValor .valorIndicador {
+    flex-shrink: 0;
+}
+
+.barraOrcamento {
+    flex: 1;
+    min-width: 24px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e4efff;
+}
+
+.barraOrcamento span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--azulPainel);
+    transition: width 0.4s ease;
+}
+
+.barraOrcamento.atencao span {
+    background: var(--laranjaSituacao);
+}
+
+.barraOrcamento.critico span {
+    background: var(--vermelhoSituacao);
+}
+
+.variacao {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border-radius: 0;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: normal;
+    background: transparent;
+}
+
+.variacao .bi {
+    font-size: 12px;
+}
+
+.variacao.positiva {
+    color: #168653;
+    background: transparent;
+}
+
+.variacao.negativa {
+    color: #d94b6a;
+    background: transparent;
+}
+
+.variacao.neutra {
+    padding-left: 0;
+    color: #68738e;
+    background: transparent;
+}
+
+.dataDashboard {
+    text-align: right;
+}
+
+.graficosBilling,
+.gradeInferior {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.cartaoGrafico {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cabecalhoComLegenda {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+}
+
+.areaGrafico {
+    position: relative;
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    height: 260px;
+    margin-top: 12px;
+}
+
+.areaGrafico canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.legendaSerie {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 4px 0 0;
+    margin: 0;
+    list-style: none;
+}
+
+.legendaSerie li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--textoSuave);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.amostraSerie {
+    display: block;
+    flex-shrink: 0;
+}
+
+.amostraLinha {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    background: #0755ff;
+}
+
+.amostraTracejada {
+    width: 16px;
+    height: 0;
+    border-top: 3px dashed #7b5cff;
+}
+
+.amostraBarra {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+}
+
+.amostraAnterior {
+    background: #c7bef5;
+}
+
+.amostraAtual {
+    background: #0755ff;
+}
+
+.corpoComposicao {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 0;
+    margin-top: 12px;
+}
+
+.areaRosca {
+    --tamanhoRosca: 170px;
+    position: relative;
+    flex-shrink: 0;
+    width: var(--tamanhoRosca);
+    height: var(--tamanhoRosca);
+}
+
+.areaRosca canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.legendaComposicao {
+    display: grid;
+    flex: 1;
+    gap: 9px;
+    max-width: 380px;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.itemLegenda {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    color: #495989;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.pontoLegenda {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.nomeLegenda {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.itemLegenda strong {
+    min-width: 28px;
+    color: var(--textoPainel);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.valorLegenda {
+    min-width: 54px;
+    color: var(--textoSuave);
+    text-align: right;
+}
+
+.seloEconomia {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: #087b4b;
+    background: #e2f8ee;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.seloEconomia strong {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.listaOtimizacao {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 0;
+    margin-top: 12px;
+    overflow: auto;
+    border: 1px solid var(--bordaPainel);
+    border-radius: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #c7d5ef transparent;
+}
+
+.listaOtimizacao::-webkit-scrollbar {
+    width: 5px;
+}
+
+.listaOtimizacao::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.listaOtimizacao::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #c7d5ef;
+}
+
+.tabelaOtimizacao {
+    width: 100%;
+    min-width: 850px;
+    border-spacing: 0;
+    border-collapse: separate;
+    table-layout: auto;
+    font-size: 11px;
+}
+
+.tabelaOtimizacao th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 9px 10px;
+    color: var(--textoSuave);
+    background: #f7f9ff;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tabelaOtimizacao td {
+    padding: 8px;
+    border-top: 1px solid var(--bordaPainel);
+    color: var(--textoPainel);
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.tabelaOtimizacao.tabelaGeradores {
+    min-width: 560px;
+}
+
+.tabelaGeradores .alinharDireita {
+    text-align: right;
+}
+
+.tabelaGeradores td:nth-child(3) {
+    width: 24%;
+}
+
+.tabelaGeradores .recursoTabelaOtimizacao small {
+    font-size: 10px;
+    white-space: normal;
+}
+
+.itemGerador {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.posicaoGerador {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: #0860ff;
+    background: #e4efff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.seloServicoTabela {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: #495989;
+    background: #f4f6fb;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.seloServicoTabela i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.custoTabelaGeradores {
+    color: var(--textoPainel);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.recursoTabelaOtimizacao {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+}
+
+.recursoTabelaOtimizacao strong {
+    overflow: hidden;
+    color: var(--textoPainel);
+    font-size: 11px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recursoTabelaOtimizacao span {
+    overflow: hidden;
+    color: var(--textoSuave);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recursoTabelaOtimizacao small {
+    overflow: hidden;
+    color: var(--textoSuave);
+    font-size: 9px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.utilizacaoTabelaOtimizacao {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.utilizacaoTabelaOtimizacao strong {
+    color: var(--textoPainel);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.barraTabelaOtimizacao {
+    width: 100%;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e4efff;
+}
+
+.barraTabelaOtimizacao span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #0755ff;
+}
+
+.capacidadeTabelaOtimizacao {
+    color: var(--textoPainel);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: normal;
+}
+
+.statusTabelaOtimizacao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.statusTabelaOtimizacao.downscale {
+    color: #087b4b;
+    background: #e2f8ee;
+}
+
+.statusTabelaOtimizacao.upscale {
+    color: #c47700;
+    background: #fff3dc;
+}
+
+.statusTabelaOtimizacao.adequado {
+    color: #0860ff;
+    background: #e4efff;
+}
+
+@media (min-width: 1280px) {
+    .dashboard .indicadoresBilling {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .indicadoresBilling .valorIndicador {
+        font-size: 25px;
+    }
+
+    .mainWrapper > main.paginaBilling {
+        min-height: 100vh;
+        padding-bottom: 24px;
+        gap: 16px;
+    }
+
+    .paginaBilling .graficosBilling {
+        flex: 1.15 1 245px;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+
+    .paginaBilling .gradeInferior {
+        flex: 1 1 235px;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+
+    .paginaBilling :is(.areaGrafico, .corpoComposicao, .listaOtimizacao) {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .paginaBilling .areaGrafico {
+        height: auto;
+    }
+
+    .paginaBilling .areaRosca {
+        --tamanhoRosca: clamp(110px, 20vh, 170px);
+    }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+    .paginaBilling .indicadoresBilling .cartaoIndicador {
+        gap: 0;
+        padding-inline: 14px;
+    }
+
+    .paginaBilling .indicadoresBilling .caixaIcone {
+        width: 22px;
+        height: 22px;
+    }
+
+    .paginaBilling .indicadoresBilling .icone {
+        width: auto;
+        height: auto;
+        font-size: 12px;
+    }
+}
+
+@media (min-width: 1280px) and (max-height: 820px) {
+    .mainWrapper > main.paginaBilling {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        gap: 12px;
+    }
+
+    .paginaBilling .cabecalhoDashboard h1 {
+        font-size: 24px;
+    }
+
+    .paginaBilling .cabecalhoDashboard p {
+        margin-top: 2px;
+    }
+
+    .paginaBilling :is(.cartaoSituacao, .cartaoIndicador) {
+        padding: 12px 16px;
+    }
+
+    .paginaBilling .indicadoresBilling .cartaoIndicador {
+        padding: 12px 14px 10px;
+    }
+
+    .paginaBilling .indicadoresBilling .caixaIcone {
+        width: 22px;
+        height: 22px;
+    }
+
+    .paginaBilling .indicadoresBilling .icone {
+        width: auto;
+        height: auto;
+        font-size: 12px;
+    }
+
+    .paginaBilling .areaGrafico,
+    .paginaBilling .corpoComposicao,
+    .paginaBilling .listaOtimizacao {
+        margin-top: 8px;
+    }
+
+    .paginaBilling .listaOtimizacao {
+        gap: 6px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard .indicadoresBilling {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dataDashboard {
+        text-align: left;
+    }
+
+    .areaGrafico {
+        height: 240px;
+    }
+
+    .corpoComposicao {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .areaRosca {
+        align-self: center;
+    }
+
+    .listaOtimizacao {
+        max-height: 260px;
+    }
+
+    .tabelaOtimizacao {
+        min-width: 680px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .mainWrapper > main.paginaBilling {
+        height: 100vh;
+        min-height: 0;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .paginaBilling .gradeInferior {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .paginaBilling .gradeInferior > .cartaoGrafico {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .paginaBilling .gradeInferior > article[aria-labelledby="tituloGeradoresCusto"] {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .paginaBilling #listaOtimizacao {
+        flex: 0 0 194px;
+        height: 194px;
+        min-height: 194px;
+        max-height: 194px;
+        overflow: auto;
+    }
+
+    .paginaBilling .tabelaOtimizacao tbody tr {
+        height: 52px;
+    }
+}
+
+.cartaoOrcamento {
+    position: relative;
+}
+
+.indicadoresBilling .cartaoOrcamento h2 {
+    padding-right: 58px;
+}
+
+.cartaoOrcamento .caixaIcone {
+    right: 46px;
+}
+
+.botaoEditarOrcamento {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    padding: 0;
+    border: 1px solid var(--bordaPainel);
+    border-radius: 7px;
+    color: var(--textoSuave);
+    background: #ffffff;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.botaoEditarOrcamento:hover {
+    color: #0755ff;
+    border-color: #0755ff;
+    background: #f2f6ff;
+}
+
+.botaoEditarOrcamento:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.valoresOrcamento {
+    color: var(--textoPainel);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.valoresOrcamento span {
+    white-space: nowrap;
+}
+
+.modalOrcamento {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(17, 27, 56, 0.42);
+}
+
+.conteudoModalOrcamento {
+    position: relative;
+    width: 100%;
+    max-width: 390px;
+    padding: 24px;
+    border: 1px solid var(--bordaPainel);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 18px 50px rgba(22, 37, 75, 0.18);
+}
+
+.cabecalhoModalOrcamento {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.cabecalhoModalOrcamento h2 {
+    margin: 0;
+    color: var(--textoPainel);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.cabecalhoModalOrcamento p {
+    margin: 5px 0 0;
+    color: var(--textoSuave);
+    font-size: 12px;
+}
+
+.fecharModalOrcamento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    color: var(--textoSuave);
+    background: #f4f6fb;
+    cursor: pointer;
+}
+
+.conteudoModalOrcamento > label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--textoPainel);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.campoOrcamento {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid var(--bordaPainel);
+    border-radius: 8px;
+    color: var(--textoSuave);
+    background: #ffffff;
+}
+
+.campoOrcamento:focus-within {
+    border-color: #0755ff;
+    box-shadow: 0 0 0 3px rgba(7, 85, 255, 0.08);
+}
+
+.campoOrcamento span {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campoOrcamento input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    color: var(--textoPainel);
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.statusModalOrcamento {
+    min-height: 18px;
+    margin: 8px 0 0;
+    color: #d04b4b;
+    font-size: 11px;
+}
+
+.acoesModalOrcamento {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.botaoCancelarOrcamento,
+.botaoSalvarOrcamento {
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botaoCancelarOrcamento {
+    border: 1px solid var(--bordaPainel);
+    color: var(--textoSuave);
+    background: #ffffff;
+}
+
+.botaoSalvarOrcamento {
+    border: 1px solid #0755ff;
+    color: #ffffff;
+    background: #0755ff;
+}
+
+.botaoSalvarOrcamento:hover {
+    background: #0648d9;
+}
+
+.botaoSalvarOrcamento:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoBaixo {
+    border-color: #c8e8d4;
+    background: #fbfefc;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoAtencao {
+    border-color: #f0d9ae;
+    background: #fffdf8;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoAlto {
+    border-color: #f1c9ad;
+    background: #fffaf6;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoExcedido {
+    border-color: #efc1cb;
+    background: #fff8f9;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoIndefinido {
+    border-color: #dce3f1;
+    background: #ffffff;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoBaixo .valorIndicador,
+.indicadoresBilling .cartaoIndicador.riscoBaixo .caixaIcone {
+    color: #168653;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoAtencao .valorIndicador,
+.indicadoresBilling .cartaoIndicador.riscoAtencao .caixaIcone {
+    color: #b77911;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoAlto .valorIndicador,
+.indicadoresBilling .cartaoIndicador.riscoAlto .caixaIcone {
+    color: #d66a25;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoExcedido .valorIndicador,
+.indicadoresBilling .cartaoIndicador.riscoExcedido .caixaIcone {
+    color: #d12f4b;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoIndefinido .valorIndicador,
+.indicadoresBilling .cartaoIndicador.riscoIndefinido .caixaIcone {
+    color: #586fa8;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoBaixo .caixaIcone {
+    border-color: #bce5ce;
+    background: #effaf3;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoAtencao .caixaIcone {
+    border-color: #f0d9ae;
+    background: #fff6e8;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoAlto .caixaIcone {
+    border-color: #f1c9ad;
+    background: #fff1e7;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoExcedido .caixaIcone {
+    border-color: #efc1cb;
+    background: #fff0f3;
+}
+
+.indicadoresBilling .cartaoIndicador.riscoIndefinido .caixaIcone {
+    border-color: #d7e0f2;
+    background: #f2f6ff;
+}
+
+.bannerOrcamento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.55fr);
+    align-items: center;
+    gap: 14px 24px;
+    width: 100%;
+    min-width: 0;
+    padding: 13px 18px;
+    border: 1px solid #dce3f1;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(25, 40, 80, 0.035);
+}
+
+.bannerOrcamento.riscoBaixo {
+    border-color: #bce5ce;
+    background: #f4fbf7;
+}
+
+.bannerOrcamento.riscoAtencao {
+    border-color: #f0d9ae;
+    background: #fffaf0;
+}
+
+.bannerOrcamento.riscoAlto {
+    border-color: #f1c9ad;
+    background: #fff6ef;
+}
+
+.bannerOrcamento.riscoExcedido {
+    border-color: #efc1cb;
+    background: #fff3f5;
+}
+
+.bannerOrcamento.riscoIndefinido {
+    border-color: #dce3f1;
+    background: #f8faff;
+}
+
+.cabecalhoBannerOrcamento {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.iconeBannerOrcamento {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border: 1px solid #d7e0f2;
+    border-radius: 9px;
+    color: #586fa8;
+    background: #f2f6ff;
+    font-size: 17px;
+}
+
+.riscoBaixo .iconeBannerOrcamento {
+    border-color: #bce5ce;
+    color: #168653;
+    background: #e7f7ee;
+}
+
+.riscoAtencao .iconeBannerOrcamento {
+    border-color: #f0d9ae;
+    color: #b77911;
+    background: #fff3dc;
+}
+
+.riscoAlto .iconeBannerOrcamento {
+    border-color: #f1c9ad;
+    color: #d66a25;
+    background: #ffeadc;
+}
+
+.riscoExcedido .iconeBannerOrcamento {
+    border-color: #efc1cb;
+    color: #d12f4b;
+    background: #ffe8ed;
+}
+
+.textoBannerOrcamento {
+    min-width: 0;
+}
+
+.textoBannerOrcamento h2 {
+    margin: 0 0 3px;
+    color: #303957;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.textoBannerOrcamento p {
+    margin: 0;
+    color: #56617d;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.bannerOrcamento .botaoEditarOrcamento {
+    position: static;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.corpoBannerOrcamento {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.linhaBannerOrcamento {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.linhaBannerOrcamento .barraOrcamento {
+    height: 8px;
+}
+
+.linhaBannerOrcamento > strong {
+    min-width: 42px;
+    color: #303957;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: right;
+}
+
+.bannerOrcamento .valoresOrcamento {
+    margin: 0;
+    color: #56617d;
+    font-size: 10px;
+    text-align: right;
+}
+
+.bannerOrcamento.riscoBaixo .barraOrcamento span {
+    background: #168653;
+}
+
+.bannerOrcamento.riscoAtencao .barraOrcamento span {
+    background: #d39a2d;
+}
+
+.bannerOrcamento.riscoAlto .barraOrcamento span {
+    background: #d66a25;
+}
+
+.bannerOrcamento.riscoExcedido .barraOrcamento span {
+    background: #d12f4b;
+}
+
+.bannerOrcamento.riscoIndefinido .barraOrcamento span {
+    background: #6680bb;
+}
+
+@media (min-width: 760px) and (max-width: 1279px) {
+    .dashboard .indicadoresBilling {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .dashboard .indicadoresBilling {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .bannerOrcamento {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 13px 14px;
+    }
+
+    .corpoBannerOrcamento {
+        padding-left: 50px;
+    }
+
+    .bannerOrcamento .valoresOrcamento {
+        text-align: left;
+    }
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.appLayout {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.mainWrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.mainWrapper > .topbar {
+    flex: none;
+}
+
+.mainWrapper > main.paginaBilling {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding-block: clamp(8px, 2vh, 24px);
+    gap: clamp(6px, 1.4vh, 16px);
+}
+
+.paginaBilling > * {
+    min-width: 0;
+}
+
+.paginaBilling > .cabecalhoDashboard,
+.paginaBilling > .indicadoresBilling,
+.paginaBilling > .bannerOrcamento {
+    flex: none;
+}
+
+.paginaBilling .cabecalhoDashboard h1 {
+    font-size: clamp(18px, 3vh, 24px);
+}
+
+.dashboard .indicadoresBilling {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 1.2vw, 16px);
+}
+
+.paginaBilling .indicadoresBilling .cartaoIndicador {
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(6px, 1.2vh, 13px) clamp(8px, 1.2cqw, 14px) clamp(5px, 1vh, 11px);
+}
+
+.paginaBilling .indicadoresBilling .cartaoIndicador h2 {
+    margin-bottom: clamp(2px, 0.6vh, 7px);
+    font-size: clamp(9px, 1.3cqw, 11px);
+}
+
+.paginaBilling .indicadoresBilling .valorIndicador {
+    min-height: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(11px, 3cqw, 25px);
+}
+
+.paginaBilling .indicadoresBilling .cartaoPrevisao .valorIndicador {
+    font-size: clamp(12px, 3.4cqw, 29px);
+}
+
+.paginaBilling .indicadoresBilling .cartaoIndicador > div:last-child > p:last-child {
+    padding-top: clamp(2px, 0.6vh, 8px);
+}
+
+.paginaBilling .bannerOrcamento {
+    padding: clamp(6px, 1.2vh, 13px) clamp(10px, 1.4vw, 18px);
+    gap: clamp(4px, 1vh, 14px) 24px;
+}
+
+.paginaBilling .graficosBilling,
+.paginaBilling .gradeInferior {
+    display: grid;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(6px, 1.4vh, 16px);
+}
+
+.paginaBilling .graficosBilling {
+    flex: 1.15 1 0;
+}
+
+.paginaBilling .gradeInferior {
+    flex: 1 1 0;
+}
+
+.paginaBilling .cartaoGrafico {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.paginaBilling .cabecalhoSecao h2 {
+    font-size: clamp(12px, 2vh, 16px);
+}
+
+.paginaBilling .areaGrafico {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    margin-top: clamp(4px, 1vh, 12px);
+}
+
+.paginaBilling .corpoComposicao {
+    flex: 1 1 0;
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    margin-top: clamp(4px, 1vh, 12px);
+    gap: clamp(8px, 1.5vw, 18px);
+}
+
+.paginaBilling .areaRosca {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    max-height: 170px;
+    aspect-ratio: 1 / 1;
+    align-self: center;
+}
+
+.paginaBilling .legendaComposicao {
+    overflow: hidden;
+    align-content: center;
+    gap: clamp(3px, 1vh, 9px);
+}
+
+.paginaBilling #listaOtimizacao {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin-top: clamp(4px, 1vh, 12px);
+    overflow: auto;
+}
+
+.paginaBilling .tabelaOtimizacao,
+.paginaBilling .tabelaOtimizacao.tabelaGeradores {
+    min-width: 0;
+}
+
+.paginaBilling .tabelaOtimizacao tbody tr {
+    height: auto;
+}
+
+.paginaBilling .tabelaOtimizacao td {
+    padding: clamp(3px, 0.8vh, 8px) 8px;
+}
+
+.paginaBilling .tabelaOtimizacao th {
+    padding: clamp(4px, 0.8vh, 9px) 8px;
+}
+
+@media (max-width: 759px) {
+    .paginaBilling .graficosBilling,
+    .paginaBilling .gradeInferior {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    .paginaBilling .tabelaGeradores th:nth-child(3),
+    .paginaBilling .tabelaGeradores td:nth-child(3) {
+        display: none;
+    }
+
+    .paginaBilling .indicadoresBilling .cartaoIndicador p {
+        display: none;
+    }
+}
+
+@media (max-height: 760px) {
+    .paginaBilling .cabecalhoDashboard p,
+    .paginaBilling .cabecalhoSecao p,
+    .paginaBilling .recursoTabelaOtimizacao small,
+    .paginaBilling .textoBannerOrcamento p {
+        display: none;
+    }
+}

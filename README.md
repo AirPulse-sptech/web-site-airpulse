@@ -1,26 +1,29 @@
+# AirPulse · Aplicação web
 
-# Repositório de Website
+Plataforma para monitorar a telemetria dos computadores de voo (FMCs), acompanhar alertas e gerar relatórios. O site e a API usam Node.js com Express, o MySQL armazena os dados da aplicação e o serviço Java processa os alertas.
 
-# 🛠️ funcionamento 🛠️
+## Deploy na EC2
 
- Esse repositório concentra a maior parte do Login, permissionamento e interação que o usuário terá com o sistema
- <br>
- <br>
+Use Bash, SSH/SCP e a chave PEM da instância. No Windows, rode pelo Git Bash. No `.env`, preencha `KEY_PATH`, as credenciais do banco, `NODE_IMAGE` e `aws_s3_bucket`. O [.env.example](.env.example) lista as opções de Jira, Gemini e AWS.
 
+```bash
+bash deploy.sh <IP_EC2>
+```
 
+O [script de deploy](deploy.sh) baixa as imagens do Docker Hub e sobe MySQL, Node e Java na EC2. O volume do MySQL é preservado e os serviços em execução voltam automaticamente após um reboot.
 
-# 🔧 Tecnologias Utilizadas 🔧
-### ![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E) ![Chart.js](https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)
+| Operação | Como executar |
+| --- | --- |
+| Rodar o backfill depois da subida | Acrescente `--run-backfill` ao comando de deploy. |
+| Voltar a uma versão publicada | Ajuste `NODE_IMAGE_TAG` ou `JAVA_IMAGE_TAG` no `.env` e rode o deploy. |
+| Recriar o banco | Acrescente `--reset-db`. A opção apaga os dados do MySQL após confirmação. |
 
+## Código
 
+- [public/](public/) — páginas, estilos e scripts do site.
+- [src/](src/) — rotas, controllers, modelos e configuração do banco.
+- [docker-compose.yml](docker-compose.yml) — serviços e configuração dos containers.
 
+## Equipe
 
-
-## 👥 Equipe 👥
-
-**Fernanda Leal**<br>
-**Gabriel Galhiardo**<br>
-**Marcos Paulo**<br>
-**Matheus Lourenço**<br>
-**Matheus Jacob**<br>
-**Thaís Ramos**<br>
+Fernanda Leal, Gabriel Galhiardo, Marcos Paulo, Matheus Lourenço, Matheus Jacob e Thaís Ramos.

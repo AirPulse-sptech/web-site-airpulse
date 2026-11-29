@@ -39,13 +39,16 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
 }
 
 .mapaLinha {
     display: grid;
-    grid-template-columns: 100px 1fr 36px;
+    grid-template-columns: 100px minmax(0, 1fr) 36px;
     column-gap: 12px;
     align-items: center;
+    min-width: max(100%, calc(148px + var(--totalCelulas, 48) * 5px));
 }
 
 .mapaDatas {
@@ -73,8 +76,9 @@
 
 .mapaCelulas {
     display: grid;
-    grid-template-columns: repeat(var(--totalCelulas, 48), 1fr);
+    grid-template-columns: repeat(var(--totalCelulas, 48), minmax(4px, 1fr));
     gap: 2px;
+   color: var(--colorPrimary);
 }
 
 .celula {
