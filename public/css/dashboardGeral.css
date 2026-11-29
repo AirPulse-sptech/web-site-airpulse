@@ -193,9 +193,10 @@
     color: var(--textPrimary);
 }
 
-@container dash (min-width: 420px) and (max-width: 619px) {
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .k:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@container dash (min-width: 720px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @container dash (min-width: 620px) and (max-width: 959px) {
@@ -270,28 +271,6 @@
     display: block;
 }
 
-.donut-center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-}
-
-.donut-center b {
-    font-family: var(--fontHeading);
-    font-size: 32px;
-    font-weight: 800;
-    line-height: 1;
-}
-
-.donut-center span {
-    margin-top: 2px;
-    font-size: 12px;
-    color: var(--textSecondary);
-}
 
 .fleet-legend {
     flex: 1 1 200px;
@@ -323,40 +302,6 @@
 .fleet-label { color: var(--textSecondary); }
 .fleet-count { font-weight: 700; text-align: right; }
 .fleet-pct   { color: var(--textSecondary); font-size: 12px; text-align: right; }
-
-.avail-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    max-height: 260px;
-    overflow-y: auto;
-    padding-right: 2px;
-}
-
-.avail-row {
-    display: grid;
-    grid-template-columns: 72px minmax(0, 1fr) 54px;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-}
-
-.avail-track {
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.avail-fill {
-    height: 100%;
-    border-radius: 8px;
-}
-
-.avail-val {
-    text-align: right;
-    font-weight: 700;
-}
 
 .aircraft-card {
     container-type: inline-size;

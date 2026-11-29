@@ -78,7 +78,6 @@ function render() {
     `<div class="k"><div class="k-icon ${cor}">${icon(icone, 16)}</div><div class="k-body"><small>${titulo}</small><b>${valor}</b><em>${legenda}</em></div></div>`).join('');
 
   desenharPizza(contagem, aeronaves.length);
-  montarTempoCritico();
   montarMapaCalor();
   buildList();
   if (aeronaveAberta != null) openDrawer(aeronaveAberta);
@@ -107,19 +106,7 @@ function desenharPizza(contagem, total) {
     </div>`).join('');
 }
 
-function montarTempoCritico() {
-  const linhas = S.dados.aeronaves
-    .map(aeronave => ({ nome: aeronave.nome, minutos: minutosCriticos(placasDaAeronave(aeronave)) }))
-    .sort((a, b) => (b.minutos ?? -1) - (a.minutos ?? -1));
-  const maior = Math.max(1, ...linhas.map(linha => linha.minutos ?? 0));
 
-  $('#tempo-critico').innerHTML = linhas.map(linha => `
-    <div class="avail-row">
-      <strong>${escapar(linha.nome)}</strong>
-      <div class="avail-track"><div class="avail-fill" style="width:${(linha.minutos ?? 0) / maior * 100}%;background:${cs('--cr')}"></div></div>
-      <span class="avail-val">${formatarMinutos(linha.minutos)}</span>
-    </div>`).join('') || '<p class="mut">Nenhuma aeronave cadastrada.</p>';
-}
 
 function montarMapaCalor() {
   const { horas, heatmap, aeronaves } = S.dados;
