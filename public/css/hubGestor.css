@@ -191,36 +191,11 @@
     padding: 16px 20px;
 }
 
-.hbRosca {
+.hbPizza {
+    position: relative;
     flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 112px;
     height: 112px;
-    border-radius: 50%;
-    background: var(--hbInativoFundo);
-}
-
-.hbRoscaCentro {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    background: var(--bgSoft);
-}
-
-.hbRoscaCentro strong {
-    font-size: 24px;
-    line-height: 1;
-}
-
-.hbRoscaCentro span {
-    font-size: 11px;
-    color: var(--textSecondary);
 }
 
 .hbLegenda {
@@ -254,9 +229,10 @@
     border-radius: 50%;
 }
 
-.hbBolinha.normal { background: var(--hbNormal); }
-.hbBolinha.atencao { background: var(--hbAtencao); }
-.hbBolinha.critico { background: var(--hbCritico); }
+.hbLegenda .hbItemVazio {
+    display: block;
+    color: var(--textSecondary);
+}
 
 .hbConteudo .hbListaPrevia {
     flex: 1;
@@ -462,22 +438,9 @@
         padding: 12px 16px;
     }
 
-    .hbRosca {
+    .hbPizza {
         width: 92px;
         height: 92px;
-    }
-
-    .hbRoscaCentro {
-        width: 66px;
-        height: 66px;
-    }
-
-    .hbRoscaCentro strong {
-        font-size: 20px;
-    }
-
-    .hbRoscaCentro span {
-        font-size: 10px;
     }
 
     .hbLegenda {

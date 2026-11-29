@@ -1,4 +1,4 @@
-const NOMES_ESTADO = { critico: 'Crítico', atencao: 'Atenção', normal: 'Normal', semDados: 'Sem dados' };
+const { nomes: NOMES_ESTADO, fuso: FUSO, formatarDataHora } = statusFrota;
 const PESO_ESTADO = { semDados: -1, normal: 0, atencao: 1, critico: 2 };
 const CLASSE_ETIQUETA = { normal: 'status-normal', atencao: 'status-attention', critico: 'status-critical', semDados: 'status-nodata' };
 const CLASSE_QUADRO = { normal: 'normal', atencao: 'attention', critico: 'critical', semDados: 'nodata' };
@@ -6,20 +6,15 @@ const NOMES_ANALISE = { aguardando: 'Aguardando relatório', em_analise: 'Em an�
 const NOMES_RELATORIO = { RASCUNHO: 'Rascunho', EM_REVISAO: 'Em revisão', PUBLICADO: 'Publicado' };
 const NOMES_SEVERIDADE = ['Normal', 'Atenção', 'Crítico'];
 const NIVEIS_DO_ESTADO = [1, 2, 4];
-const FUSO = 'America/Sao_Paulo';
 
 const $ = s => document.querySelector(s);
-const cs = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-const S = { periodo: 24, filtro: 'todos', dados: null };
+const S = { periodo: statusFrota.periodoPadrao, filtro: 'todos', dados: null };
 let graficoPizza = null;
 let aeronaveAberta = null, fmcAberto = null;
 let ultimaConsulta = 0;
 
 const formatarHora = iso => new Date(iso).toLocaleTimeString('pt-BR', { timeZone: FUSO, hour: '2-digit', minute: '2-digit' });
-const formatarDataHora = iso => iso
-  ? new Date(iso).toLocaleString('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-  : '—';
 const formatarPercentual = valor => valor == null ? '—' : `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 const formatarMinutos = valor => valor == null ? '—' : `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} min`;
 
@@ -60,14 +55,7 @@ function render() {
 
     const fmcs = aeronaves.flatMap(aeronave => aeronave.fmcs);
 
-    const contagem = {
-        normal: 0,
-        atencao: 0,
-        critico: 0,
-        semDados: 0
-    };
-
-    aeronaves.forEach(aeronave => contagem[aeronave.status]++);
+    const { contagem, total, fatias } = statusFrota.resumir(aeronaves);
 
     const fmcsCriticos = fmcs.filter(
         fmc => fmc.status === 'critico'
@@ -81,7 +69,7 @@ function render() {
         aeronave => aeronave.statusRelatorio === 'em_analise'
     ).length;
 
-    const semColeta = !ultimaColeta;
+    const semClassificacao = contagem.semDados === aeronaves.length;
 
     const nomePeriodo = {
         24: '24 horas',
@@ -102,7 +90,7 @@ function render() {
             titulo: 'Exigem Atenção',
             icone: 'bi-exclamation-triangle',
             cor: 'atencao',
-            valor: semColeta ? '—' : contagem.critico + contagem.atencao,
+            valor: semClassificacao ? '—' : contagem.critico + contagem.atencao,
             descricao: 'Aeronaves críticas ou em atenção no período',
             rodape: `<strong class="critico">${contagem.critico} críticas</strong>
                      <strong class="atencao">${contagem.atencao} em atenção</strong>`
@@ -111,7 +99,7 @@ function render() {
             titulo: 'FMCs com Estado Crítico',
             icone: 'bi-cpu',
             cor: 'critico',
-            valor: semColeta ? '—' : fmcsCriticos,
+            valor: semClassificacao ? '—' : fmcsCriticos,
             descricao: 'FMCs que registraram estado crítico no período',
             rodape: `<span>${fmcs.length} FMCs monitorados</span>`
         },
@@ -159,7 +147,7 @@ function render() {
         </article>
     `).join('');
 
-    desenharPizza(contagem, aeronaves.length);
+    desenharPizza(fatias, total);
     montarMapaCalor();
     buildList();
 
@@ -168,30 +156,18 @@ function render() {
     }
 }
 
-function desenharPizza(contagem, total) {
-  const estados = Object.keys(contagem);
-  const cores = ['--ok', '--at', '--cr', '--nivel0'].map(cs);
-
+function desenharPizza(fatias, total) {
   $('#fleet-total').textContent = `Total de ${total} aeronaves`;
   if (graficoPizza) graficoPizza.destroy();
-  graficoPizza = new Chart($('#pizza'), {
-    type: 'pie',
-    data: {
-      labels: estados.map(estado => NOMES_ESTADO[estado]),
-      datasets: [{ data: Object.values(contagem), backgroundColor: cores, borderWidth: 0 }]
-    },
-    options: { plugins: { legend: { display: false } }, animation: { duration: 300 } }
-  });
-  $('#fleet-leg').innerHTML = estados.map((estado, i) => `
+  graficoPizza = statusFrota.desenhar($('#pizza'), fatias);
+  $('#fleet-leg').innerHTML = fatias.map(({ nome, cor, quantidade, percentual }) => `
     <div class="fleet-item">
-      <span class="fleet-dot" style="background:${cores[i]}"></span>
-      <span class="fleet-label">${NOMES_ESTADO[estado]}</span>
-      <span class="fleet-count">${contagem[estado]}</span>
-      <span class="fleet-pct">${total ? Math.round(contagem[estado] / total * 100) : 0}%</span>
+      <span class="fleet-dot" style="background:${cor}"></span>
+      <span class="fleet-label">${nome}</span>
+      <span class="fleet-count">${quantidade}</span>
+      <span class="fleet-pct">${percentual}%</span>
     </div>`).join('');
 }
-
-
 
 function montarMapaCalor() {
     const { horas, heatmap, aeronaves } = S.dados;
@@ -445,7 +421,7 @@ async function carregarDashboard() {
   const primeiraCarga = !S.dados;
   $('#sub').textContent = 'Carregando…';
   try {
-    const dados = await buscarJson(`/dashboardGeral/visaoGeral/${sessionStorage.getItem('idUsuario')}?periodo=${S.periodo}`);
+    const dados = await buscarJson(statusFrota.url(sessionStorage.getItem('idUsuario'), S.periodo));
     if (consulta !== ultimaConsulta) return;
     S.dados = dados;
     render();

@@ -1,7 +1,6 @@
 /*
-   Mapa de calor compartilhado por alertas.html e dashboard.html.
-   Blocos movidos de alertas.css SEM mudar nomes nem valores
-   (única adição: --totalCelulas, que tem 48 como padrão).
+   Mapa de calor da Visão Geral do gestor.
+   --totalCelulas tem 48 como padrão.
    Carregue depois de css/global.css e antes do css da página.
 
    Estrutura:

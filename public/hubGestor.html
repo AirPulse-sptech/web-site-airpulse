@@ -61,7 +61,7 @@
                     </div>
                     <div class="hbColeta">
                         <span class="hbPonto" aria-hidden="true"></span>
-                        Última coleta às <time id="hbHoraColeta">--:--</time>
+                        Última coleta · <time id="hbHoraColeta">—</time>
                     </div>
                 </header>
 
@@ -77,23 +77,23 @@
                                 <span class="hbIconeCard azul"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
                                 <div>
                                     <h3>Visão geral da frota</h3>
-                                    <p>Status atual das aeronaves.</p>
+                                    <p>Estado das aeronaves nas últimas 24 horas.</p>
                                 </div>
                             </div>
 
                             <div class="hbPrevia hbPreviaStatus">
-                                <div class="hbRosca" id="hbRosca" role="img" aria-label="Status das aeronaves">
-                                    <div class="hbRoscaCentro">
-                                        <strong id="hbTotalAeronaves">—</strong>
-                                        <span>aeronaves</span>
-                                    </div>
+                                <div class="hbPizza">
+                                    <canvas id="hbPizza" role="img" aria-label="Estado das aeronaves nas últimas 24 horas"></canvas>
                                 </div>
-                                <ul class="hbLegenda" id="hbLegendaStatus" aria-label="Status das aeronaves"></ul>
+                                <ul class="hbLegenda" id="hbLegendaStatus" aria-label="Estado das aeronaves" aria-live="polite">
+                                    <li class="hbItemVazio">Carregando…</li>
+                                </ul>
                             </div>
 
                             <div class="hbRodape">
                                 <div class="hbNumeros">
-                                    <span>Status na última coleta · <strong id="hbHoraStatus">--:--</strong></span>
+                                    <span>Total de <strong id="hbTotalAeronaves">—</strong> aeronaves</span>
+                                    <span>Última coleta · <strong id="hbHoraStatus">—</strong></span>
                                 </div>
                                 <span class="hbAbrir">Abrir painel <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
                             </div>
@@ -176,7 +176,8 @@
     <script src="js/sessao.js"></script>
     <script>validarSessao();</script>
     <script src="js/menuLateral.js"></script>
-    <script src="js/dadosPlaca.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="js/frotaStatus.js"></script>
     <script src="js/hubGestor.js"></script>
 </body>
 

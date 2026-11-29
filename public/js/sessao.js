@@ -50,7 +50,6 @@ function podeAcessarPagina(pagina) {
         case "cadastroRelatorio.html": return cargo === "ANALISTA"
         case "dashboardPrincipalAnalista.html":
         case "telaAnalista.html": return cargo === "ANALISTA"
-        case "alertas.html": return cargo === "GESTOR" || cargo === "ANALISTA"
         default: return false
     }
 }
@@ -81,7 +80,6 @@ function atualizarMenu() {
         const pagina = window.location.pathname.split("/").pop()
         const paginasRelacionadas = {
             "verRelatorioGestor.html": "relatorioGestor.html",
-            "alertas.html": "dashboardGeral.html",
             // Cadastros e gestão de funcionários ficam só no Hub
             "cadastroAeronave.html": "hubGestor.html",
             "cadastroFmc.html": "hubGestor.html",

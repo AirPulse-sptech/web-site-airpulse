@@ -1,7 +1,7 @@
 var s3 = require("@aws-sdk/client-s3")
 
 const NIVEL_NUMERICO = { NORMAL: 0, ATENCAO: 1, CRITICO: 2 }
-const CAMPOS_NIVEL = ["cpu_nivel_predominante", "ram_nivel_predominante", "flash_nivel_predominante"]
+const COMPONENTES = ["cpu", "ram", "flash"]
 
 
 function chavePlaca(hostname, numeroSerie) {
@@ -16,40 +16,27 @@ function classificarMedia(valor, limites) {
     var limiteAtencao = numeroValido(limites.limiteAtencao);
     var limiteCritico = numeroValido(limites.limiteCritico);
 
-    if (limiteAtencao === null && limiteCritico === null) return -1;
+    if (limiteAtencao === null || limiteCritico === null || limiteAtencao >= limiteCritico) return -1;
 
-    if (limiteCritico !== null && numero >= limiteCritico) return 2;
-    if (limiteAtencao !== null && numero >= limiteAtencao) return 1;
+    if (numero >= limiteCritico) return 2;
+    if (numero >= limiteAtencao) return 1;
 
     return 0;
 }
 
-function piorNivelLinha(linha, limitesPorPlaca) {
-    var chave = chavePlaca(linha.hostname, linha.placa_serie);
-    var limites = limitesPorPlaca ? limitesPorPlaca.get(chave) : null;
-
-    var campos = [
-        { nivel: "cpu_nivel_predominante", media: "cpu_media", componente: "cpu" },
-        { nivel: "ram_nivel_predominante", media: "ram_media", componente: "ram" },
-        { nivel: "flash_nivel_predominante", media: "flash_media", componente: "flash" }
-    ];
-
-    return campos.reduce(function (pior, campo) {
-        var nivelExistente = NIVEL_NUMERICO[linha[campo.nivel]];
-
-        var nivel = nivelExistente !== undefined
-            ? nivelExistente
-            : classificarMedia(
-                linha[campo.media],
-                limites ? limites[campo.componente] : null
-            );
-
-        return nivel > pior ? nivel : pior;
-    }, -1);
+function nivelComponente(linha, nome, limites) {
+    var predominante = `${nome}_nivel_predominante`;
+    var legado = `${nome}_nivel`;
+    var campo = Object.hasOwn(linha, predominante) ? predominante : legado;
+    if (Object.hasOwn(linha, campo)) {
+        var nivel = linha[campo];
+        return typeof nivel === "string" && Object.hasOwn(NIVEL_NUMERICO, nivel) ? NIVEL_NUMERICO[nivel] : -1;
+    }
+    return classificarMedia(linha[`${nome}_media`], limites);
 }
 
 function numeroValido(valor) {
-    if (valor === null || valor === undefined || valor === "") return null;
+    if (typeof valor !== "number" && (typeof valor !== "string" || !valor.trim())) return null;
     var numero = Number(valor);
     return Number.isFinite(numero) ? numero : null;
 }
@@ -70,7 +57,7 @@ function statusPior(lista) {
     }, "semDados");
 }
 
-function resumirComponentePeriodo(linhas, nome) {
+function resumirComponentePeriodo(linhas, nome, limites) {
     var medias = [];
     var picos = [];
     var segundosCriticos = [];
@@ -80,12 +67,12 @@ function resumirComponentePeriodo(linhas, nome) {
         var media = numeroValido(linha[`${nome}_media`]);
         var pico = numeroValido(linha[`${nome}_pico`]);
         var segundos = numeroValido(linha[`${nome}_segundos_critico`]);
-        var nivel = NIVEL_NUMERICO[linha[`${nome}_nivel_predominante`]];
+        var nivel = nivelComponente(linha, nome, limites);
 
         if (media !== null) medias.push(media);
         if (pico !== null) picos.push(pico);
         if (segundos !== null) segundosCriticos.push(segundos);
-        if (nivel !== undefined) niveis.push(nivel);
+        if (nivel >= 0) niveis.push(nivel);
     });
 
     var mediaPeriodo = medias.length
@@ -95,7 +82,7 @@ function resumirComponentePeriodo(linhas, nome) {
         : null;
 
     var picoPeriodo = picos.length
-        ? Math.max.apply(null, picos)
+        ? picos.reduce(function (pico, valor) { return Math.max(pico, valor) })
         : null;
 
     var totalSegundos = segundosCriticos.reduce(function (total, valor) {
@@ -195,27 +182,59 @@ function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente, limites
             .then(function (linhas) { return { hostname: hostname, linhas: linhas } })
     })).then(function (resultadosPorHost) {
         var sevPorHostname = new Map()
-        var hostnamesComDados = new Set()
+        var placas = []
 
         resultadosPorHost.forEach(function (resultado) {
             if (!resultado.linhas) return
-            hostnamesComDados.add(resultado.hostname)
-            var porHora = new Map(horas.map(function (h) { return [h, -1] }))
+            var hostname = resultado.hostname
+            var hostnameNormalizado = String(hostname).trim().toLowerCase()
+            var porHora = new Map(horas.map(function (hora) { return [hora, -1] }))
+            var porPlaca = new Map()
+
             resultado.linhas.forEach(function (linha) {
+                if (!linha || String(linha.hostname || "").trim().toLowerCase() !== hostnameNormalizado) return
                 var ts = Date.parse(linha.ts)
-                if (!Number.isFinite(ts) || ts < inicio) return
-                var hora = horaCheiaUtc(linha.ts)
-                if (!porHora.has(hora)) return
-                var nivel = piorNivelLinha(linha, limitesPorPlaca)
-                if (nivel > porHora.get(hora)) porHora.set(hora, nivel)
+                if (!Number.isFinite(ts) || ts < inicio || ts >= fim) return
+                var serie = String(linha.placa_serie ?? "").trim()
+                if (!serie) return
+                var chave = chavePlaca(hostname, serie)
+                if (limitesPorPlaca && !limitesPorPlaca.has(chave)) return
+
+                if (!porPlaca.has(chave)) porPlaca.set(chave, { numeroSerie: serie, linhas: [] })
+                porPlaca.get(chave).linhas.push(linha)
+
+                var limites = limitesPorPlaca?.get(chave)
+                var hora = horaCheiaUtc(ts)
+                var nivel = COMPONENTES.reduce(function (pior, nome) {
+                    return Math.max(pior, nivelComponente(linha, nome, limites?.[nome]))
+                }, -1)
+                porHora.set(hora, Math.max(porHora.get(hora), nivel))
             })
-            sevPorHostname.set(resultado.hostname, porHora)
+            if (porPlaca.size) sevPorHostname.set(hostname, porHora)
+
+            porPlaca.forEach(function (placa, chave) {
+                var limites = limitesPorPlaca?.get(chave)
+                var componentes = {}
+                COMPONENTES.forEach(function (nome) {
+                    componentes[nome] = resumirComponentePeriodo(placa.linhas, nome, limites?.[nome])
+                })
+                var ultimaColeta = placa.linhas.reduce(function (maior, linha) {
+                    return Date.parse(linha.ts) > Date.parse(maior) ? linha.ts : maior
+                }, placa.linhas[0].ts)
+                placas.push({
+                    hostname: hostname,
+                    numeroSerie: placa.numeroSerie,
+                    ultimaColeta: ultimaColeta,
+                    status: statusPior(COMPONENTES.map(function (nome) { return componentes[nome].status })),
+                    componentes: componentes
+                })
+            })
         })
 
         var aeronaves = []
         porAeronave.forEach(function (hostnamesDaAeronave, idAeronave) {
-            var temDados = hostnamesDaAeronave.some(function (h) { return hostnamesComDados.has(h) })
-            if (!temDados) return // oculta aeronave sem _gold_serie_1min.json, conforme spec
+            var temDados = hostnamesDaAeronave.some(function (h) { return sevPorHostname.has(h) })
+            if (!temDados) return
 
             var sev = horas.map(function (hora) {
                 return hostnamesDaAeronave.reduce(function (pior, hostname) {
@@ -227,7 +246,7 @@ function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente, limites
             aeronaves.push({ idAeronave: idAeronave, sev: sev })
         })
 
-        return { horas: horas, aeronaves: aeronaves }
+        return { horas: horas, aeronaves: aeronaves, placas: placas }
     }).finally(function () { if (!cliente) conexao.destroy() })
 }
 

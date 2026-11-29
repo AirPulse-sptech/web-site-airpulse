@@ -1,5 +1,4 @@
-var nomesStatus = { normal: "Normal", atencao: "Atenção", critico: "Crítico" }
-var coresStatus = { normal: "#16a34a", atencao: "#f97316", critico: "#e11d48" }
+var nomesStatus = statusFrota.nomes
 var classesCriticidade = { CRITICO: "critico", ATENCAO: "atencao", NORMAL: "normal" }
 var statusAeronave = {
     ATIVA: { nome: "Ativa", classe: "normal" },
@@ -17,40 +16,29 @@ function mostrarListaVazia(idLista, mensagem) {
     document.getElementById(idLista).innerHTML = `<li class="hbItemVazio">${escaparHtml(mensagem)}</li>`
 }
 
-function preencherVisaoGeral() {
-    var frota = obterFrotaDemonstrativa()
-    var contagem = { normal: 0, atencao: 0, critico: 0 }
-    frota.forEach(function (aeronave) {
-        contagem[resumirAeronaveAtual(aeronave).status]++
-    })
-
-    var total = frota.length
-    var inicio = 0
-    var fatias = ["normal", "atencao", "critico"].map(function (status) {
-        var fim = inicio + (total ? contagem[status] / total * 360 : 0)
-        var fatia = `${coresStatus[status]} ${inicio}deg ${fim}deg`
-        inicio = fim
-        return fatia
-    })
-
-    var rosca = document.getElementById("hbRosca")
-    if (total) rosca.style.background = `conic-gradient(${fatias.join(", ")})`
-    rosca.setAttribute("aria-label", `Status das aeronaves: ${contagem.normal} normais, ${contagem.atencao} em atenção e ${contagem.critico} críticas, de ${total}`)
+function preencherVisaoGeral(dados) {
+    var { total, fatias } = statusFrota.resumir(dados.aeronaves)
+    var pizza = document.getElementById("hbPizza")
+    statusFrota.desenhar(pizza, fatias)
+    pizza.setAttribute("aria-label", fatias.map(function (fatia) {
+        return `${fatia.nome}: ${fatia.quantidade}`
+    }).join(", "))
     document.getElementById("hbTotalAeronaves").textContent = total
 
-    document.getElementById("hbLegendaStatus").innerHTML = ["normal", "atencao", "critico"].map(function (status) {
-        var percentual = total ? Math.round(contagem[status] / total * 100) : 0
+    document.getElementById("hbLegendaStatus").innerHTML = fatias.map(function (fatia) {
         return `<li>
-            <span class="hbBolinha ${status}"></span>
-            <span>${nomesStatus[status]}</span>
-            <strong>${contagem[status]}</strong>
-            <span>${percentual}%</span>
+            <span class="hbBolinha" style="background:${fatia.cor}"></span>
+            <span>${fatia.nome}</span>
+            <strong>${fatia.quantidade}</strong>
+            <span>${fatia.percentual}%</span>
         </li>`
     }).join("")
 
-    var hora = formatarHora(horarioUltimaLeitura())
+    var hora = statusFrota.formatarDataHora(dados.ultimaColeta)
     document.getElementById("hbHoraStatus").textContent = hora
-    document.getElementById("hbHoraColeta").textContent = hora
+    var coleta = document.getElementById("hbHoraColeta")
+    coleta.textContent = hora
+    if (dados.ultimaColeta) coleta.dateTime = dados.ultimaColeta
 }
 
 function preencherFrota(aeronaves) {
@@ -108,7 +96,12 @@ function carregarHubGestor() {
     var idFuncionario = sessionStorage.getItem("idUsuario")
     document.getElementById("hbNomeGestor").textContent = sessionStorage.getItem("nomeUsuario").trim().split(/\s+/)[0]
 
-    preencherVisaoGeral()
+    buscarJson(statusFrota.url(idFuncionario), "Erro ao buscar o estado da frota.")
+        .then(preencherVisaoGeral)
+        .catch(function (erro) {
+            console.log(erro)
+            mostrarListaVazia("hbLegendaStatus", "Não foi possível carregar o estado da frota.")
+        })
 
     buscarJson(`/gerenciarAeronave/listar/${idFuncionario}`, "Erro ao buscar as aeronaves.")
         .then(preencherFrota)
