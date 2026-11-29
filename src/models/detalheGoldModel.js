@@ -11,6 +11,70 @@ function piorNivelLinha(linha) {
     }, -1)
 }
 
+function numeroValido(valor) {
+    if (valor === null || valor === undefined || valor === "") return null;
+    var numero = Number(valor);
+    return Number.isFinite(numero) ? numero : null;
+}
+
+function statusPorNiveis(niveis) {
+    var maior = niveis.reduce(function (pior, nivel) {
+        return Math.max(pior, nivel);
+    }, -1);
+
+    return maior < 0 ? "semDados" : ["normal", "atencao", "critico"][maior];
+}
+
+function statusPior(lista) {
+    var peso = { semDados: -1, normal: 0, atencao: 1, critico: 2 };
+
+    return lista.reduce(function (pior, atual) {
+        return peso[atual] > peso[pior] ? atual : pior;
+    }, "semDados");
+}
+
+function resumirComponentePeriodo(linhas, nome) {
+    var medias = [];
+    var picos = [];
+    var segundosCriticos = [];
+    var niveis = [];
+
+    linhas.forEach(function (linha) {
+        var media = numeroValido(linha[`${nome}_media`]);
+        var pico = numeroValido(linha[`${nome}_pico`]);
+        var segundos = numeroValido(linha[`${nome}_segundos_critico`]);
+        var nivel = NIVEL_NUMERICO[linha[`${nome}_nivel_predominante`]];
+
+        if (media !== null) medias.push(media);
+        if (pico !== null) picos.push(pico);
+        if (segundos !== null) segundosCriticos.push(segundos);
+        if (nivel !== undefined) niveis.push(nivel);
+    });
+
+    var mediaPeriodo = medias.length
+        ? medias.reduce(function (total, valor) {
+            return total + valor;
+        }, 0) / medias.length
+        : null;
+
+    var picoPeriodo = picos.length
+        ? Math.max.apply(null, picos)
+        : null;
+
+    var totalSegundos = segundosCriticos.reduce(function (total, valor) {
+        return total + valor;
+    }, 0);
+
+    return {
+        valor: mediaPeriodo === null ? null : Math.round(mediaPeriodo * 10) / 10,
+        pico: picoPeriodo === null ? null : Math.round(picoPeriodo * 10) / 10,
+        minutosAcimaCritico: segundosCriticos.length
+            ? Math.round(totalSegundos / 60 * 10) / 10
+            : null,
+        status: statusPorNiveis(niveis)
+    };
+}
+
 function horaCheiaUtc(ts) {
     var data = new Date(ts)
     data.setUTCMinutes(0, 0, 0)
@@ -80,6 +144,7 @@ function buscarSerieAgregadaEmpresa(computadores, periodoHoras, cliente) {
 
     var horas = gerarHoras(periodoHoras)
     var inicio = Date.parse(horas[0])
+    var fim = Date.parse(horas[horas.length - 1]) + 3600000
 
     var porAeronave = new Map()
     computadores.forEach(function (computador) {

@@ -56,85 +56,116 @@ function mostrarAviso(texto) {
 }
 
 function render() {
-  const { aeronaves, ultimaColeta, avisos } = S.dados;
-  const fmcs = aeronaves.flatMap(aeronave => aeronave.fmcs);
-  const contagem = { normal: 0, atencao: 0, critico: 0, semDados: 0 };
-  aeronaves.forEach(aeronave => contagem[aeronave.status]++);
-  const fmcsCriticos = fmcs.filter(fmc => fmc.status === 'critico').length;
-  const aguardando = aeronaves.filter(aeronave => aeronave.statusRelatorio === 'aguardando').length;
-  const emAnalise = aeronaves.filter(aeronave => aeronave.statusRelatorio === 'em_analise').length;
-  const semColeta = !ultimaColeta;
+    const { aeronaves, ultimaColeta, avisos } = S.dados;
 
-  $('#sub').textContent = `Última coleta: ${formatarDataHora(ultimaColeta)} · ${aeronaves.length} aeronaves · ${fmcs.length} FMCs · O período vale para o mapa de calor`;
-  mostrarAviso((avisos || []).join(' '));
+    const fmcs = aeronaves.flatMap(aeronave => aeronave.fmcs);
 
-const totalOcorrencias = somar(fmcs, 'ocorrencias');
-const totalCriticas = somar(fmcs, 'criticas');
+    const contagem = {
+        normal: 0,
+        atencao: 0,
+        critico: 0,
+        semDados: 0
+    };
 
-const indicadores = [
-    {
-        titulo: 'Exigem Atenção',
-        icone: 'bi-exclamation-triangle',
-        cor: 'atencao',
-        valor: semColeta ? '—' : contagem.critico + contagem.atencao,
-        descricao: 'Aeronaves em estado crítico ou em atenção',
-        rodape: `<strong class="critico">${contagem.critico} críticas</strong>
-                 <strong class="atencao">${contagem.atencao} em atenção</strong>`
-    },
-    {
-        titulo: 'FMCs com Estado Crítico',
-        icone: 'bi-cpu',
-        cor: 'critico',
-        valor: semColeta ? '—' : fmcsCriticos,
-        descricao: 'FMCs em estado crítico na última coleta',
-        rodape: `<span>${fmcs.length} FMCs monitorados</span>`
-    },
-    {
-        titulo: 'Alertas Ativos',
-        icone: 'bi-bell',
-        cor: 'atencao',
-        valor: semColeta ? '—' : totalOcorrencias,
-        descricao: 'Ocorrências registradas nos FMCs',
-        rodape: `<strong class="critico">${totalCriticas}</strong>
-                 <span>alertas críticos</span>`
-    },
-    {
-        titulo: 'Aguardando Relatório',
-        icone: 'bi-file-earmark-text',
-        cor: 'escuro',
-        valor: semColeta ? '—' : aguardando,
-        descricao: 'Aeronaves aguardando relatório',
-        rodape: `<strong>${emAnalise}</strong>
-                 <span>em análise</span>`
+    aeronaves.forEach(aeronave => contagem[aeronave.status]++);
+
+    const fmcsCriticos = fmcs.filter(
+        fmc => fmc.status === 'critico'
+    ).length;
+
+    const aguardando = aeronaves.filter(
+        aeronave => aeronave.statusRelatorio === 'aguardando'
+    ).length;
+
+    const emAnalise = aeronaves.filter(
+        aeronave => aeronave.statusRelatorio === 'em_analise'
+    ).length;
+
+    const semColeta = !ultimaColeta;
+
+    const nomePeriodo = {
+        24: '24 horas',
+        168: '7 dias',
+        720: '30 dias'
+    }[S.periodo];
+
+    $('#sub').textContent =
+        `Período: ${nomePeriodo} · Última coleta no intervalo: ${formatarDataHora(ultimaColeta)} · ${aeronaves.length} aeronaves · ${fmcs.length} FMCs`;
+
+    mostrarAviso((avisos || []).join(' '));
+
+    const totalOcorrencias = somar(fmcs, 'ocorrencias');
+    const totalCriticas = somar(fmcs, 'criticas');
+
+    const indicadores = [
+        {
+            titulo: 'Exigem Atenção',
+            icone: 'bi-exclamation-triangle',
+            cor: 'atencao',
+            valor: semColeta ? '—' : contagem.critico + contagem.atencao,
+            descricao: 'Aeronaves críticas ou em atenção no período',
+            rodape: `<strong class="critico">${contagem.critico} críticas</strong>
+                     <strong class="atencao">${contagem.atencao} em atenção</strong>`
+        },
+        {
+            titulo: 'FMCs com Estado Crítico',
+            icone: 'bi-cpu',
+            cor: 'critico',
+            valor: semColeta ? '—' : fmcsCriticos,
+            descricao: 'FMCs que registraram estado crítico no período',
+            rodape: `<span>${fmcs.length} FMCs monitorados</span>`
+        },
+        {
+            titulo: 'Alertas no Período',
+            icone: 'bi-bell',
+            cor: 'atencao',
+            valor: totalOcorrencias,
+            descricao: 'Alertas cuja abertura ocorreu no intervalo selecionado',
+            rodape: `<strong class="critico">${totalCriticas}</strong>
+                     <span>alertas críticos</span>`
+        },
+        {
+            titulo: 'Aguardando Relatório',
+            icone: 'bi-file-earmark-text',
+            cor: 'escuro',
+            valor: aguardando,
+            descricao: 'Aeronaves com alertas do período sem relatório vinculado',
+            rodape: `<strong>${emAnalise}</strong>
+                     <span>em análise</span>`
+        }
+    ];
+
+    $('#kpis').innerHTML = indicadores.map(indicador => `
+        <article class="vgCardKpi">
+            <div class="vgCardKpiTopo">
+                <h3>${indicador.titulo}</h3>
+
+                <span class="vgIconeKpi ${indicador.cor}">
+                    <i class="bi ${indicador.icone}" aria-hidden="true"></i>
+                </span>
+            </div>
+
+            <strong class="vgValorKpi ${indicador.cor}">
+                ${indicador.valor}
+            </strong>
+
+            <p class="vgDescricaoKpi">
+                ${indicador.descricao}
+            </p>
+
+            <div class="vgRodapeKpi">
+                ${indicador.rodape}
+            </div>
+        </article>
+    `).join('');
+
+    desenharPizza(contagem, aeronaves.length);
+    montarMapaCalor();
+    buildList();
+
+    if (aeronaveAberta != null) {
+        openDrawer(aeronaveAberta);
     }
-];
-
-$('#kpis').innerHTML = indicadores.map(indicador => `
-    <article class="vgCardKpi">
-        <div class="vgCardKpiTopo">
-            <h3>${indicador.titulo}</h3>
-            <span class="vgIconeKpi ${indicador.cor}">
-                <i class="bi ${indicador.icone}" aria-hidden="true"></i>
-            </span>
-        </div>
-
-        <strong class="vgValorKpi ${indicador.cor}">
-            ${indicador.valor}
-        </strong>
-
-        <p class="vgDescricaoKpi">${indicador.descricao}</p>
-
-        <div class="vgRodapeKpi">
-            ${indicador.rodape}
-        </div>
-    </article>
-`).join('');
-
-
-  desenharPizza(contagem, aeronaves.length);
-  montarMapaCalor();
-  buildList();
-  if (aeronaveAberta != null) openDrawer(aeronaveAberta);
 }
 
 function desenharPizza(contagem, total) {
@@ -294,7 +325,7 @@ function buildList() {
       </div>
       <div class="metric-cell"><small>Status</small><div>${etiquetaEstado(aeronave.status)}</div></div>
       <div class="metric-cell">
-        <small>Alertas ativos</small>
+        <small>Alertas no período</small>
         <strong>${somar(aeronave.fmcs, 'ocorrencias')}</strong>
         <small>Críticos: ${somar(aeronave.fmcs, 'criticas')} · ${textoAnalise(aeronave.statusRelatorio)}</small>
       </div>
@@ -327,9 +358,9 @@ function openDrawer(id) {
     <div class="dr-section">
       <h3>Principais Informações</h3>
       <div class="dr-info">
-        <div class="dr-row"><span>Alertas ativos</span><span>${somar(aeronave.fmcs, 'ocorrencias')}</span></div>
+        <div class="dr-row"><span>Alertas no período</span><span>${somar(aeronave.fmcs, 'ocorrencias')}</span></div>
         <div class="dr-row"><span>Em alerta desde</span><span>${formatarDataHora(aeronave.alertaAbertoDesde)}</span></div>
-        <div class="dr-row"><span>Tempo acima do crítico<small>última sessão</small></span><span>${formatarMinutos(minutosCriticos(placasDaAeronave(aeronave)))}</span></div>
+        <div class="dr-row"><span>Tempo acima do crítico no período</span><span>${formatarMinutos(minutosCriticos(placasDaAeronave(aeronave)))}</span></div>
         <div class="dr-row"><span>Análise</span><span>${textoAnalise(aeronave.statusRelatorio)}</span></div>
       </div>
     </div>`;
@@ -352,7 +383,7 @@ function desenharFmc(fmc) {
       <h3>Status do FMC</h3>
       <div class="dr-alert ${CLASSE_QUADRO[fmc.status]}">
         <div class="dr-alert-icon">${icon(icones[fmc.status], 14)}</div>
-        <div><strong>${NOMES_ESTADO[fmc.status]}</strong><small>Última coleta</small></div>
+        <div><strong>${NOMES_ESTADO[fmc.status]}</strong><small>Última coleta no período</small></div>
         <span class="mut">${formatarDataHora(fmc.ultimaColeta)}</span>
       </div>
     </div>
@@ -371,15 +402,32 @@ function desenharFmc(fmc) {
         <p class="mut"><strong>${escapar(placa.nome)}</strong> · Série ${escapar(placa.numeroSerie)} ${etiquetaEstado(placa.status)}</p>
         <div class="dr-info">
           ${placa.componentes.map(componente => `
-            <div class="dr-row">
-              <span>${escapar(componente.nome)}<small>Atenção ${formatarPercentual(componente.limiteAtencao)} · Crítico ${formatarPercentual(componente.limiteCritico)}</small></span>
-              <span>${formatarPercentual(componente.valor)}<small>${formatarMinutos(componente.minutosAcimaCritico)} acima do crítico</small></span>
-            </div>`).join('') || '<p class="mut">Sem componentes ativos.</p>'}
+    <div class="dr-row">
+        <span>
+            ${escapar(componente.nome)}
+            <small>
+                Média no período: ${formatarPercentual(componente.valor)}
+                · Pico: ${formatarPercentual(componente.picoPeriodo)}
+            </small>
+            <small>
+                Atenção ${formatarPercentual(componente.limiteAtencao)}
+                · Crítico ${formatarPercentual(componente.limiteCritico)}
+            </small>
+        </span>
+
+        <span>
+            ${NOMES_ESTADO[componente.status]}
+            <small>
+                ${formatarMinutos(componente.minutosAcimaCritico)}
+                acima do crítico no período
+            </small>
+        </span>
+    </div>`).join('') || '<p class="mut">Sem componentes ativos.</p>'}
         </div>`).join('') || '<p class="mut">Nenhuma placa cadastrada.</p>'}
     </div>
     ${relatorios.length ? `
     <div class="dr-section">
-      <h3>Relatórios dos alertas ativos</h3>
+      <h3>Relatórios dos alertas do período</h3>
       <div class="dr-info">
         ${relatorios.map(relatorio => `
           <div class="dr-row">

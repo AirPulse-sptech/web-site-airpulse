@@ -256,9 +256,15 @@ function montarVisaoGeral(contexto, idFuncionario) {
                     + computadores.map(function (computador) { return computador.hostname }).join(", ")
                     + "). Confira se o hostname de cada FMC no banco é igual ao das pastas hostname= do S3.")
             }
-            var visaoGeral = montarFrota(estrutura, resultados[0], resultados[1])
-            visaoGeral.avisos = Array.from(avisos)
-            return visaoGeral
+           var visaoGeral = montarFrota(estrutura, resultados[0], resultados[1]);
+
+            visaoGeral.avisos = Array.from(avisos);
+
+            if (incluirAlertasHistorico) {
+                visaoGeral.alertasHistorico = resultados[1];
+            }
+
+            return visaoGeral;
         })
     })
 }
