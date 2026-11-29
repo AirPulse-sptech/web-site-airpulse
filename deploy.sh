@@ -225,7 +225,7 @@ echo "== Aguardando o Java subir para executar o backfill =="
 sleep 10
 compose run --rm --entrypoint "" alertas-java \
 java -cp /app/app.jar \
-br.com.antigravity.airpulse.alertas.backfill.BackfillMain
+school.sptech.airpulse.alertas.backfill.BackfillMain
 fi
 
 REMOTE
