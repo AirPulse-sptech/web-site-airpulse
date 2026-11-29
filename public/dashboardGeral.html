@@ -103,6 +103,7 @@
                         <div>
                             <h1>Dashboard - Visão Geral</h1>
                             <p class="mut" id="sub"></p>
+                            <div id="aviso" class="mut" role="status" aria-live="polite" hidden></div>
                         </div>
                         <div class="filtrosPeriodo" role="group" aria-label="Filtros de período">
                             <button class="botaoFiltro selecionado" data-periodo="24" type="button" aria-pressed="true">Últimas 24 horas</button>
@@ -172,7 +173,7 @@
     <script>validarSessao();</script>
     <script src="js/menuLateral.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-
+        <script src="js/funcionariosUi.js"></script>
     <script src="js/dashboardGeral.js"></script>
 
 </body>
