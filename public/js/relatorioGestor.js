@@ -686,5 +686,5 @@ function limparFiltrosRelatorios() {
 if (verificarSessao() && podeAcessarPagina("relatorioGestor.html")) {
     carregarRelatorios()
     carregarCoberturaAlertas()
-    setInterval(atualizarAnalisesRelatorios, 60000)
+    setInterval(atualizarAnalisesRelatorios, 180000)
 }

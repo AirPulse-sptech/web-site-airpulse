@@ -1,15 +1,15 @@
 .hbConteudo {
-    --hbNormal: #16a34a;
-    --hbNormalFundo: #dcfce7;
-    --hbNormalTexto: #15803d;
-    --hbAtencao: #f97316;
-    --hbAtencaoFundo: #ffedd5;
-    --hbAtencaoTexto: #c2410c;
-    --hbCritico: #e11d48;
-    --hbCriticoFundo: #ffe4e9;
-    --hbCriticoTexto: #be123c;
-    --hbInativoFundo: #e5e7eb;
-    --hbInativoTexto: #4b5563;
+    --hbNormal: var(--statusNormal);
+    --hbNormalFundo: var(--statusNormalBg);
+    --hbNormalTexto: var(--statusNormalText);
+    --hbAtencao: var(--statusAttention);
+    --hbAtencaoFundo: var(--statusAttentionBg);
+    --hbAtencaoTexto: var(--statusAttentionText);
+    --hbCritico: var(--statusCritical);
+    --hbCriticoFundo: var(--statusCriticalBg);
+    --hbCriticoTexto: var(--statusCriticalText);
+    --hbInativoFundo: var(--statusNeutralBg);
+    --hbInativoTexto: var(--statusNeutralText);
     --hbSombra: 0 1px 4px rgba(20, 30, 90, 0.08);
     color: var(--textPrimary);
 }
@@ -196,6 +196,12 @@
     flex: none;
     width: 112px;
     height: 112px;
+}
+
+.hbPizza canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
 }
 
 .hbLegenda {

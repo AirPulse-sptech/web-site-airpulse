@@ -1,13 +1,13 @@
 :root {
-        --ok: #16a34a;
-    --at: #f97316;
-    --cr: #e11d48;
-    --ok-bg: #dcfce7;
-    --at-bg: #ffedd5;
-    --cr-bg: #ffe4e9;
-        --ok-tx: #15803d;
-    --at-tx: #c2410c;
-    --cr-tx: #be123c;
+        --ok: var(--statusNormal);
+    --at: var(--statusAttention);
+    --cr: var(--statusCritical);
+    --ok-bg: var(--statusNormalBg);
+    --at-bg: var(--statusAttentionBg);
+    --cr-bg: var(--statusCriticalBg);
+        --ok-tx: var(--statusNormalText);
+    --at-tx: var(--statusAttentionText);
+    --cr-tx: var(--statusCriticalText);
 
     --sombra-card: 0 1px 4px rgba(20, 30, 90, .08);
     --drawer-w: 340px;
@@ -71,9 +71,9 @@
 
 .botaoFiltro.selecionado {
     color: white;
-    background: #0755ff;
-    border-color: #0755ff;
-    box-shadow: 0 3px 12px rgb(7 85 255 / 12%);
+    background: var(--colorPrimary);
+    border-color: var(--colorPrimary);
+    box-shadow: 0 3px 12px rgb(79 70 229 / 12%);
 }
 
 .botaoFiltro:focus-visible {
@@ -263,6 +263,8 @@
 
 .donut-wrap canvas {
     display: block;
+    max-width: 100%;
+    max-height: 100%;
 }
 
 

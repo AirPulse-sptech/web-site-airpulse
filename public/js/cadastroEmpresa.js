@@ -84,7 +84,7 @@ function validarEtapa() {
     )
 
     if (senha && confirmar && senha.value !== confirmar.value) {
-      alert("As senhas não coincidem.")
+      mostrarErroPainel("As senhas não coincidem.")
       confirmar.focus()
       return false
     }
@@ -288,9 +288,9 @@ function cadastrarEmpresa() {
       return resposta.text().then(function (textoErro) {
         try {
           var erroJson = JSON.parse(textoErro)
-          alert(erroJson.mensagem || textoErro)
+          mostrarErroPainel(erroJson.mensagem || textoErro)
         } catch (e) {
-          alert(textoErro || "Houve um erro ao realizar o cadastro.")
+          mostrarErroPainel(textoErro || "Houve um erro ao realizar o cadastro.")
         }
         avancar.disabled = false
         avancar.textContent = "Finalizar cadastro"
@@ -299,7 +299,7 @@ function cadastrarEmpresa() {
   })
   .catch(function (erro) {
     console.error("Erro na requisição:", erro)
-    alert("Erro de conexão com o servidor. Verifique se o servidor backend está rodando no terminal (npm start ou node app.js em http://localhost:3333).")
+    mostrarErroPainel("Erro de conexão com o servidor. Tente novamente.")
     avancar.disabled = false
     avancar.textContent = "Finalizar cadastro"
   })

@@ -652,10 +652,6 @@
         gap: 12px;
     }
 
-    .paginaBilling .cabecalhoDashboard h1 {
-        font-size: 24px;
-    }
-
     .paginaBilling .cabecalhoDashboard p {
         margin-top: 2px;
     }
@@ -1266,10 +1262,6 @@ body {
 .paginaBilling > .indicadoresBilling,
 .paginaBilling > .bannerOrcamento {
     flex: none;
-}
-
-.paginaBilling .cabecalhoDashboard h1 {
-    font-size: clamp(18px, 3vh, 24px);
 }
 
 .dashboard .indicadoresBilling {

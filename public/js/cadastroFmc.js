@@ -571,15 +571,15 @@ function cadastrarComputadores() {
       return resposta.text().then(function (textoErro) {
         try {
           const erroJson = JSON.parse(textoErro)
-          alert(erroJson.mensagem || erroJson || "Houve um erro ao cadastrar os FMCs.")
+          mostrarErroPainel(erroJson?.mensagem || (typeof erroJson === "string" && erroJson) || "Houve um erro ao cadastrar os FMCs.")
         } catch (e) {
-          alert(textoErro || "Houve um erro ao cadastrar os FMCs.")
+          mostrarErroPainel(textoErro || "Houve um erro ao cadastrar os FMCs.")
         }
       })
     })
     .catch(function (erro) {
       console.error("Erro na requisição:", erro)
-      alert("Erro de conexão com o servidor. Verifique se o back-end está rodando (npm start).")
+      mostrarErroPainel("Erro de conexão com o servidor. Tente novamente.")
     })
     .finally(function () {
       avancar.disabled = false

@@ -80,13 +80,19 @@ function alterarStatus(id, status) {
             if (resposta.ok) {
                 carregarEmpresas()
             } else {
-                alert("Não foi possível alterar o status da empresa.")
+                mostrarErroPainel("Não foi possível alterar o status da empresa.")
             }
         })
         .catch(function (erro) {
             console.error(`Erro na requisição: ${erro.message}`)
-            alert("Erro de conexão com o servidor.")
+            mostrarErroPainel("Erro de conexão com o servidor.")
         })
+}
+
+const erroListaEmpresas = sessionStorage.getItem("erroListaEmpresas")
+if (erroListaEmpresas) {
+    sessionStorage.removeItem("erroListaEmpresas")
+    mostrarErroPainel(erroListaEmpresas)
 }
 
 carregarEmpresas()

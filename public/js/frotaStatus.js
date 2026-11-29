@@ -1,6 +1,6 @@
 const statusFrota = (() => {
     const nomes = { normal: "Normal", atencao: "Atenção", critico: "Crítico", semDados: "Sem dados" };
-    const cores = { normal: "#16a34a", atencao: "#f97316", critico: "#e11d48", semDados: "#dce7f3" };
+    const cores = { normal: "--statusNormal", atencao: "--statusAttention", critico: "--statusCritical", semDados: "--statusNeutral" };
     const periodoPadrao = 24;
     const fuso = "America/Sao_Paulo";
 
@@ -16,9 +16,10 @@ const statusFrota = (() => {
         }
 
         const total = aeronaves.length;
+        const estilo = getComputedStyle(document.documentElement);
         const fatias = Object.entries(contagem).map(([estado, quantidade]) => ({
             nome: nomes[estado],
-            cor: cores[estado],
+            cor: estilo.getPropertyValue(cores[estado]).trim(),
             quantidade,
             percentual: total ? Math.round(quantidade / total * 100) : 0
         }));
