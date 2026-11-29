@@ -38,14 +38,13 @@ function preencherKpis(frota) {
     const fmcs = frota.flatMap(aeronave => aeronave.fmcs)
     const placas = fmcs.flatMap(fmc => fmc.placas)
 
-    const ocorrenciasFmcs = fmcs.reduce((total, fmc) => total + fmc.ocorrencias, 0)
-    const criticasFmcs = fmcs.reduce((total, fmc) => total + fmc.criticas, 0)
-    const fmcsComOcorrencia = fmcs.filter(fmc => fmc.ocorrencias > 0).length
+    const { critico, atencao, normal } = contarPorStatus(fmcs)
+    const fmcsEmAlerta = critico + atencao
 
-    document.getElementById("vgFmcsOcorrencias").textContent = ocorrenciasFmcs
-    document.getElementById("vgFmcsTotal").textContent = `Em ${fmcsComOcorrencia} de ${fmcs.length} FMCs monitorados`
-    document.getElementById("vgFmcsCriticos").textContent = plural(criticasFmcs, "crítica", "críticas")
-    document.getElementById("vgFmcsAtencao").textContent = `· ${ocorrenciasFmcs - criticasFmcs} em atenção`
+    document.getElementById("vgFmcsEmAlerta").textContent = fmcsEmAlerta
+    document.getElementById("vgFmcsTotal").textContent = `De ${fmcsEmAlerta + normal} FMCs com dados`
+    document.getElementById("vgFmcsCriticos").textContent = plural(critico, "crítico", "críticos")
+    document.getElementById("vgFmcsAtencao").textContent = `· ${atencao} em atenção`
 
     const porComponente = {}
     let ocorrenciasPlacas = 0
